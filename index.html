@@ -63,6 +63,55 @@
   .ov-cell.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.75)}
   .ov-cell span{font-size:12px;opacity:.9;display:block}
   .ov-cell b{font-size:18px;font-weight:900;display:block;margin-top:1px;word-break:break-all}
+  .ov-approx{
+    position:relative;z-index:1;margin-top:12px;background:rgba(255,255,255,.12);
+    border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;line-height:1.55;
+  }
+  .ov-approx b{font-weight:900}
+
+  /* ---------- budget ---------- */
+  .budget-big{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}
+  .budget-big .remain{font-size:27px;font-weight:900;line-height:1.2;color:var(--teal-dark)}
+  .budget-big .remain.over{color:var(--coral)}
+  .budget-big .remain small{font-size:13.5px;font-weight:700;color:var(--muted);display:block}
+  .budget-big .remain.over small{color:var(--coral)}
+  .budget-rate{font-size:12px;color:var(--muted);font-weight:500;text-align:right;line-height:1.5;flex:none}
+  .budget-bar{height:11px;background:#edf3f1;border-radius:99px;margin:11px 0 4px;overflow:hidden}
+  .budget-bar i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .45s ease}
+  .budget-bar i.warn{background:#e8a13d}
+  .budget-bar i.over{background:var(--coral)}
+  .budget-spent{font-size:12.5px;color:var(--muted);font-weight:500}
+  .budget-rows{margin-top:8px}
+  .budget-row{display:flex;align-items:center;gap:12px;padding:10px 0}
+  .budget-row+.budget-row{border-top:1px solid var(--line)}
+  .budget-main{flex:1;min-width:0}
+  .budget-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .budget-top b{font-size:14.5px;font-weight:700}
+  .budget-remain{font-size:14.5px;font-weight:900;color:var(--teal-dark);white-space:nowrap}
+  .budget-remain.over{color:var(--coral)}
+  .budget-sub{font-size:12px;color:var(--muted);font-weight:500;margin-top:4px}
+  .budget-extra{border-top:1px dashed var(--line);margin-top:4px;padding-top:6px}
+  .budget-extra div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;font-size:13px;color:var(--muted);font-weight:500}
+  .budget-extra b{font-size:13.5px;font-weight:900;color:var(--ink);white-space:nowrap}
+  .adjust-btn{font-size:13px;font-weight:700;color:var(--teal);background:var(--teal-soft);border-radius:999px;padding:0 14px;min-height:36px;display:inline-flex;align-items:center;gap:5px;flex:none}
+  .adjust-btn:active{transform:scale(.96)}
+  .adjust-btn svg{width:14px;height:14px}
+
+  /* settings sheet */
+  .set-hint{font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 8px}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+  .set-row+.set-row{border-top:1px solid var(--line)}
+  .set-row label{font-size:15px;font-weight:700}
+  .set-row label small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
+  .set-input-wrap{display:flex;align-items:center;gap:6px;flex:none}
+  .set-input-wrap span{font-size:13px;color:var(--muted);font-weight:700}
+  .set-input{
+    width:118px;min-height:46px;border:1.5px solid var(--line);border-radius:13px;
+    padding:0 12px;font-family:inherit;font-size:16px;font-weight:900;color:var(--ink);
+    background:#fbfdfc;text-align:right;font-variant-numeric:tabular-nums;
+  }
+  .set-input:focus{outline:none;border-color:var(--teal)}
+  .reset-btn{width:100%;min-height:48px;border-radius:16px;margin-top:10px;font-size:15px;font-weight:900;color:var(--muted);background:#eef4f2}
 
   /* ---------- day picker ---------- */
   .day-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
@@ -183,7 +232,7 @@
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
   .field-label{font-size:13px;font-weight:900;color:var(--muted);margin:13px 0 8px}
-  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .cat-chip{
     display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;
     border-radius:16px;background:#f4f8f6;border:2px solid transparent;font-size:13px;font-weight:700;color:var(--ink);
@@ -233,14 +282,14 @@
   .toast{
     position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translate(-50%,16px);z-index:70;background:#17352f;color:#fff;
-    font-size:14px;font-weight:700;border-radius:999px;padding:11px 20px;
-    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;white-space:nowrap;
-    box-shadow:0 10px 26px rgba(0,0,0,.25);max-width:92vw;text-overflow:ellipsis;overflow:hidden;
+    font-size:14px;font-weight:700;border-radius:16px;padding:11px 18px;line-height:1.5;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+    box-shadow:0 10px 26px rgba(0,0,0,.25);max-width:92vw;width:max-content;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   @media (prefers-reduced-motion:reduce){
-    .sheet,.overlay,.modal-wrap,.toast,.bar i{transition:none}
+    .sheet,.overlay,.modal-wrap,.toast,.bar i,.budget-bar i{transition:none}
     .shake{animation:none}
   }
 </style>
@@ -271,6 +320,29 @@
         <span>NT$ 台幣</span><b id="totalTWD">NT$ 0</b>
       </button>
     </div>
+    <div class="ov-approx" id="ovApprox"></div>
+  </section>
+
+  <!-- budget overview (TWD; flight + hotel excluded) -->
+  <section class="card" aria-label="預算總覽">
+    <div class="card-head">
+      <h2>預算總覽</h2>
+      <button class="adjust-btn" id="adjustBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h9M17.5 8H20M4 16h3.5M12 16h8"/><circle cx="15" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/></svg>
+        調整預算
+      </button>
+    </div>
+    <div class="budget-big">
+      <div class="remain" id="budgetRemain"><small>總預算還剩</small>約 NT$ 33,000</div>
+      <div class="budget-rate" id="budgetRate"></div>
+    </div>
+    <div class="budget-bar"><i id="budgetBarFill" style="width:0%"></i></div>
+    <div class="budget-spent" id="budgetSpent"></div>
+    <div class="budget-rows" id="budgetRows"></div>
+    <div class="budget-extra">
+      <div><span>其他（不扣預算）</span><b id="extraOther">約 NT$ 0</b></div>
+      <div><span>機＋酒（不算預算）</span><b id="extraFlightHotel">約 NT$ 0</b></div>
+    </div>
   </section>
 
   <!-- Day 1–6 picker -->
@@ -291,7 +363,7 @@
     <div id="listBody"></div>
   </section>
 
-  <p class="foot-note">資料存在這台裝置裡，換手機或清瀏覽器資料前先匯出 CSV。</p>
+  <p class="foot-note">紀錄與預算設定存在這台裝置裡，換手機或清瀏覽器資料前先匯出 CSV。</p>
 </div>
 
 <!-- bottom add -->
@@ -345,6 +417,26 @@
   <button class="delete-btn" id="deleteBtn" type="button" hidden>刪除這一筆</button>
 </div>
 
+<!-- budget settings sheet -->
+<div class="overlay" id="settingsOverlay"></div>
+<div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h2 id="settingsTitle">調整預算</h2>
+    <button class="close-btn" id="closeSettings" type="button" aria-label="關閉">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <p class="set-hint">預算以台幣計，機＋酒不算。改完馬上重算，設定存在這台裝置裡。</p>
+  <div id="budgetInputs"></div>
+  <div class="set-row">
+    <label for="rateInput">匯率<small>1 日圓 = 幾台幣，日幣支出以此換算扣預算</small></label>
+    <div class="set-input-wrap"><span>NT$</span><input class="set-input" id="rateInput" type="text" inputmode="decimal" autocomplete="off" aria-label="匯率，1 日圓等於幾台幣"></div>
+  </div>
+  <button class="save-btn" id="doneSettings" type="button">完成</button>
+  <button class="reset-btn" id="resetBudget" type="button">恢復預設（總預算 NT$ 33,000、匯率 0.20）</button>
+</div>
+
 <!-- delete confirm -->
 <div class="modal-wrap" id="modalWrap" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
   <div class="modal-bg" id="modalBg"></div>
@@ -379,6 +471,7 @@
     {name:"藥妝", color:"#0891b2", bg:"#e0f5fa", icon:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7"/>'},
     {name:"伴手禮", color:"#d97706", bg:"#fdf0dc", icon:'<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M12 10v10M4 14h16"/><path d="M12 10a2.6 2.6 0 1 1 2.6-2.6C14.6 9 12 10 12 10Zm0 0a2.6 2.6 0 1 0-2.6-2.6C9.4 9 12 10 12 10Z"/>'},
     {name:"門票娛樂", color:"#7c3aed", bg:"#efe9fd", icon:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V8Z"/><path d="M14.5 6v2M14.5 11v2M14.5 16v2"/>'},
+    {name:"機場接送", color:"#0369a1", bg:"#e0f2fe", icon:'<path d="M4.5 15.5 6 10.2A2 2 0 0 1 7.9 8.8h8.2a2 2 0 0 1 1.9 1.4l1.5 5.3"/><path d="M3.5 15.5h17V19h-2.6M3.5 19h2.6M9.4 19h5.2"/><circle cx="7.6" cy="15.9" r=".7" fill="currentColor" stroke="none"/><circle cx="16.4" cy="15.9" r=".7" fill="currentColor" stroke="none"/><path d="M6.8 12.4h10.4"/>'},
     {name:"住宿機票", color:"#059669", bg:"#e2f4ec", icon:'<path d="M10.5 13.5 3 11l1.2-1.8L11 10.5 15.5 4a1.8 1.8 0 0 1 3 1.6L15.8 12l2.4 3.2-1.7 1-3-1.6-2.6 4.2-1.9.5 1.5-6Z"/>'},
     {name:"其他", color:"#64748b", bg:"#eef2f5", icon:'<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>'}
   ];
@@ -386,6 +479,84 @@
   var CAT_ALIAS = {"娛樂":"門票娛樂","住宿":"住宿機票","醫療":"藥妝","生活":"其他"};
   var SYMBOL = { TWD:"NT$", JPY:"¥" };
   var CUR_NAME = { TWD:"台幣", JPY:"日幣" };
+
+  /* ---------------- budget (TWD; flight + hotel excluded) ---------------- */
+  var BUDGET_KEY = "ge-ren-ji-zhang-ben:budget:v1";
+  var BUCKETS = [
+    {key:"airport",   label:"機場接送", sub:"",                    cats:["機場接送"],               iconCat:"機場接送", def:1000},
+    {key:"disney",    label:"迪士尼",   sub:"門票娛樂",            cats:["門票娛樂"],               iconCat:"門票娛樂", def:5000},
+    {key:"transport", label:"交通",     sub:"",                    cats:["交通"],                   iconCat:"交通",     def:5000},
+    {key:"food",      label:"餐飲",     sub:"",                    cats:["餐飲"],                   iconCat:"餐飲",     def:12000},
+    {key:"shopping",  label:"購物",     sub:"購物＋藥妝＋伴手禮",  cats:["購物","藥妝","伴手禮"],   iconCat:"購物",     def:10000}
+  ];
+  var DEFAULT_RATE = 0.20;
+  function defaultBudgetSettings(){
+    var budgets={};
+    BUCKETS.forEach(function(b){ budgets[b.key]=b.def; });
+    return {budgets:budgets, rate:DEFAULT_RATE};
+  }
+  function loadBudgetSettings(){
+    var s=defaultBudgetSettings();
+    try{
+      var raw=JSON.parse(localStorage.getItem(BUDGET_KEY)||"null");
+      if(raw && typeof raw==="object"){
+        if(raw.budgets && typeof raw.budgets==="object"){
+          BUCKETS.forEach(function(b){
+            var v=raw.budgets[b.key];
+            if(typeof v==="number" && isFinite(v) && v>=0) s.budgets[b.key]=v;
+          });
+        }
+        if(typeof raw.rate==="number" && isFinite(raw.rate) && raw.rate>0) s.rate=raw.rate;
+      }
+    }catch(err){}
+    return s;
+  }
+  var budgetSettings = loadBudgetSettings();
+  function saveBudgetSettings(){
+    try{ localStorage.setItem(BUDGET_KEY, JSON.stringify(budgetSettings)); }catch(err){}
+  }
+  function toTWD(e){
+    return e.currency==="TWD" ? e.amount : e.amount*budgetSettings.rate;
+  }
+  function fmtNT(n){ return "NT$ "+fmt(Math.round(n)); }
+  function fmtRate(r){
+    var s=r.toFixed(4).replace(/0+$/,"").replace(/\.$/,"");
+    var dot=s.indexOf(".");
+    if(dot===-1) return s+".00";
+    if(s.length-dot-1<2) return s+"0";
+    return s;
+  }
+  function approxNT(n){ return "約 "+fmtNT(n); }
+  function budgetCalc(){
+    var byCat={};
+    expenses().forEach(function(e){
+      var n=catName(e.category);
+      byCat[n]=(byCat[n]||0)+toTWD(e);
+    });
+    var totalBudget=0, totalSpent=0;
+    var buckets=BUCKETS.map(function(b){
+      var spent=0;
+      b.cats.forEach(function(c){ spent+=byCat[c]||0; });
+      var budget=budgetSettings.budgets[b.key];
+      totalBudget+=budget; totalSpent+=spent;
+      return {key:b.key,label:b.label,sub:b.sub,iconCat:b.iconCat,
+              spent:spent,budget:budget,remain:budget-spent};
+    });
+    var other=byCat["其他"]||0;
+    var flightHotel=byCat["住宿機票"]||0;
+    var tripAll=totalSpent+other+flightHotel;
+    return {
+      buckets:buckets,totalBudget:totalBudget,totalSpent:totalSpent,
+      totalRemain:totalBudget-totalSpent,other:other,flightHotel:flightHotel,
+      tripAll:tripAll,tripNoFlightHotel:tripAll-flightHotel
+    };
+  }
+  function bucketForCategory(cat){
+    for(var i=0;i<BUCKETS.length;i++){
+      if(BUCKETS[i].cats.indexOf(cat)!==-1) return BUCKETS[i];
+    }
+    return null;
+  }
 
   function loadEntries(){
     try{
@@ -534,10 +705,56 @@
     $("cellJPY").setAttribute("aria-pressed",cur==="JPY"?"true":"false");
     $("cellTWD").setAttribute("aria-pressed",cur==="TWD"?"true":"false");
 
+    var calc=budgetCalc();
+    $("ovApprox").innerHTML="整趟"+approxNT(calc.tripAll)+"（含機＋酒）<br>不含機＋酒"+approxNT(calc.tripNoFlightHotel);
+    renderBudget(calc);
+
     renderDayGrid();
     var list=scoped(state.scope,cur);
     renderStats(list);
     renderList(list);
+  }
+
+  function barClass(spent,budget){
+    if(spent>budget) return "over";
+    if(budget>0 && spent/budget>=0.85) return "warn";
+    return "";
+  }
+  function barWidth(spent,budget){
+    if(budget<=0) return spent>0 ? 100 : 0;
+    return Math.min(100,spent/budget*100);
+  }
+  function renderBudget(calc){
+    var remainEl=$("budgetRemain");
+    if(calc.totalRemain>=0){
+      remainEl.className="remain";
+      remainEl.innerHTML="<small>總預算還剩</small>"+approxNT(calc.totalRemain);
+    }else{
+      remainEl.className="remain over";
+      remainEl.innerHTML="<small>總預算已超支</small>"+fmtNT(-calc.totalRemain);
+    }
+    $("budgetRate").innerHTML="匯率 1¥ = NT$ "+fmtRate(budgetSettings.rate)+"<br>日幣換算後扣預算";
+    var fill=$("budgetBarFill");
+    fill.style.width=barWidth(calc.totalSpent,calc.totalBudget)+"%";
+    fill.className=barClass(calc.totalSpent,calc.totalBudget);
+    $("budgetSpent").textContent="已花"+approxNT(calc.totalSpent)+" / 總預算 "+fmtNT(calc.totalBudget)
+      +(calc.totalBudget>0 ? "（"+Math.round(calc.totalSpent/calc.totalBudget*100)+"%）" : "");
+    $("budgetRows").innerHTML=calc.buckets.map(function(b){
+      var remainHtml = b.remain>=0
+        ? '<span class="budget-remain">還剩'+approxNT(b.remain)+'</span>'
+        : '<span class="budget-remain over">超支 '+fmtNT(-b.remain)+'</span>';
+      var cls=barClass(b.spent,b.budget);
+      return '<div class="budget-row">'+catIcon(b.iconCat)
+        +'<div class="budget-main">'
+        +'<div class="budget-top"><b>'+esc(b.label)+'</b>'+remainHtml+'</div>'
+        +'<div class="bar"><i class="'+cls+'" style="width:'+Math.max(b.spent>0?3:0,barWidth(b.spent,b.budget))+'%;background:'
+        +(cls==="over"?"var(--coral)":cls==="warn"?"#e8a13d":catInfo(b.iconCat).color)+'"></i></div>'
+        +'<div class="budget-sub">'+(b.sub?esc(b.sub)+" · ":"")
+        +'已花'+approxNT(b.spent)+' / 預算 '+fmtNT(b.budget)+'</div>'
+        +'</div></div>';
+    }).join("");
+    $("extraOther").textContent=approxNT(calc.other);
+    $("extraFlightHotel").textContent=approxNT(calc.flightHotel);
   }
 
   function renderDayGrid(){
@@ -747,8 +964,29 @@
     state.scope=dayOf(saved.date);
     closeSheet();
     render();
-    toast(wasEditing ? "已更新"
-      : "記好了 · "+bucketLabel(dayOf(saved.date))+" "+saved.category+" "+fmtCur(saved.amount,saved.currency));
+    /* tell the user what is left in this budget bucket and overall */
+    var calc=budgetCalc();
+    var totalPart = calc.totalRemain>=0
+      ? "總預算還剩"+approxNT(calc.totalRemain)
+      : "總預算已超支 "+fmtNT(-calc.totalRemain);
+    var msg;
+    if(saved.category==="住宿機票"){
+      msg="機＋酒不算預算，"+totalPart;
+    }else if(saved.category==="其他"){
+      msg="其他不扣預算，"+totalPart;
+    }else{
+      var bk=bucketForCategory(saved.category);
+      var row=null;
+      calc.buckets.forEach(function(b){ if(bk && b.key===bk.key) row=b; });
+      if(row){
+        msg=(row.remain>=0
+          ? row.label+"還剩"+approxNT(row.remain)
+          : row.label+"已超支 "+fmtNT(-row.remain))+"，"+totalPart;
+      }else{
+        msg="記好了，"+totalPart;
+      }
+    }
+    toast((wasEditing?"已更新 · ":"記好了 · ")+msg, 3800);
   }
 
   /* delete confirm */
@@ -781,6 +1019,49 @@
     closeSheet();
     render();
     toast("已刪除");
+  }
+
+  /* ---------------- budget settings sheet ---------------- */
+  var settingsTimer=null;
+  function buildBudgetInputs(){
+    $("budgetInputs").innerHTML=BUCKETS.map(function(b){
+      return '<div class="set-row">'
+        +'<label for="budget-'+b.key+'">'+esc(b.label)
+        +(b.sub?'<small>'+esc(b.sub)+'</small>':"")
+        +'</label>'
+        +'<div class="set-input-wrap"><span>NT$</span>'
+        +'<input class="set-input" id="budget-'+b.key+'" data-key="'+b.key+'" type="text" inputmode="numeric" autocomplete="off" value="'+budgetSettings.budgets[b.key]+'" aria-label="'+esc(b.label)+'預算">'
+        +'</div></div>';
+    }).join("");
+    Array.prototype.forEach.call($("budgetInputs").querySelectorAll(".set-input"),function(inp){
+      inp.addEventListener("input",function(){
+        var v=parseFloat(inp.value.replace(/,/g,""));
+        if(isFinite(v) && v>=0){
+          budgetSettings.budgets[inp.getAttribute("data-key")]=Math.round(v);
+          saveBudgetSettings();
+          render();
+        }
+      });
+    });
+    $("rateInput").value=fmtRate(budgetSettings.rate);
+  }
+  function openSettings(){
+    clearTimeout(settingsTimer);
+    buildBudgetInputs();
+    var sheet=$("settingsSheet");
+    sheet.hidden=false;
+    requestAnimationFrame(function(){
+      $("settingsOverlay").classList.add("show");
+      sheet.classList.add("show");
+    });
+    document.body.style.overflow="hidden";
+  }
+  function closeSettings(){
+    $("settingsOverlay").classList.remove("show");
+    $("settingsSheet").classList.remove("show");
+    document.body.style.overflow="";
+    clearTimeout(settingsTimer);
+    settingsTimer=setTimeout(function(){ $("settingsSheet").hidden=true; },300);
   }
 
   /* ---------------- CSV export ---------------- */
@@ -818,12 +1099,12 @@
 
   /* ---------------- toast ---------------- */
   var toastTimer=null;
-  function toast(msg){
+  function toast(msg,ms){
     var t=$("toast");
     t.textContent=msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer=setTimeout(function(){ t.classList.remove("show"); },2400);
+    toastTimer=setTimeout(function(){ t.classList.remove("show"); },ms||2400);
   }
 
   /* ---------------- events ---------------- */
@@ -831,6 +1112,25 @@
   $("cellTWD").onclick=function(){ setCurrency("TWD"); };
   $("addBtn").onclick=function(){ openSheet(null); };
   $("exportBtn").onclick=exportCSV;
+  $("adjustBtn").onclick=openSettings;
+  $("closeSettings").onclick=closeSettings;
+  $("settingsOverlay").onclick=closeSettings;
+  $("doneSettings").onclick=function(){ closeSettings(); toast("預算已更新"); };
+  $("resetBudget").onclick=function(){
+    budgetSettings=defaultBudgetSettings();
+    saveBudgetSettings();
+    buildBudgetInputs();
+    render();
+    toast("已恢復預設預算");
+  };
+  $("rateInput").addEventListener("input",function(){
+    var v=parseFloat(this.value);
+    if(isFinite(v) && v>0 && v<=10){
+      budgetSettings.rate=v;
+      saveBudgetSettings();
+      render();
+    }
+  });
   $("closeSheet").onclick=closeSheet;
   $("overlay").onclick=closeSheet;
   $("sheetJPY").onclick=function(){ form.currency="JPY"; syncFormUI(); $("amountInput").focus(); };
@@ -857,6 +1157,7 @@
   document.addEventListener("keydown",function(ev){
     if(ev.key!=="Escape") return;
     if($("modalWrap").classList.contains("show")) closeModal();
+    else if(!$("settingsSheet").hidden) closeSettings();
     else if(!$("sheet").hidden) closeSheet();
   });
 
