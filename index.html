@@ -112,6 +112,10 @@
   }
   .set-input:focus{outline:none;border-color:var(--teal)}
   .reset-btn{width:100%;min-height:48px;border-radius:16px;margin-top:10px;font-size:15px;font-weight:900;color:var(--muted);background:#eef4f2}
+  .auto-rate-btn{width:100%;min-height:48px;border-radius:16px;margin-top:10px;font-size:15px;font-weight:900;color:var(--teal-dark);background:var(--teal-soft)}
+  .auto-rate-btn:active{transform:scale(.985)}
+  .auto-rate-btn[disabled]{color:var(--muted);background:#eef4f2;cursor:default}
+  .auto-rate-btn[disabled]:active{transform:none}
 
   /* ---------- day picker ---------- */
   .day-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
@@ -430,11 +434,12 @@
   <p class="set-hint">預算以台幣計，機＋酒不算。改完馬上重算，設定存在這台裝置裡。</p>
   <div id="budgetInputs"></div>
   <div class="set-row">
-    <label for="rateInput">匯率<small>1 日圓 = 幾台幣，日幣支出以此換算扣預算</small></label>
+    <label for="rateInput">匯率<small id="rateHint">1 日圓 = 幾台幣，日幣支出以此換算扣預算</small></label>
     <div class="set-input-wrap"><span>NT$</span><input class="set-input" id="rateInput" type="text" inputmode="decimal" autocomplete="off" aria-label="匯率，1 日圓等於幾台幣"></div>
   </div>
+  <button class="auto-rate-btn" id="autoRateBtn" type="button">恢復自動更新</button>
   <button class="save-btn" id="doneSettings" type="button">完成</button>
-  <button class="reset-btn" id="resetBudget" type="button">恢復預設（總預算 NT$ 33,000、匯率 0.20）</button>
+  <button class="reset-btn" id="resetBudget" type="button">恢復預設（總預算 NT$ 33,000、匯率自動更新）</button>
 </div>
 
 <!-- delete confirm -->
@@ -493,7 +498,8 @@
   function defaultBudgetSettings(){
     var budgets={};
     BUCKETS.forEach(function(b){ budgets[b.key]=b.def; });
-    return {budgets:budgets, rate:DEFAULT_RATE};
+    /* rateMode "auto": fetched daily on open; "manual": user typed a rate, never overwritten */
+    return {budgets:budgets, rate:DEFAULT_RATE, rateMode:"auto", rateUpdatedAt:null};
   }
   function loadBudgetSettings(){
     var s=defaultBudgetSettings();
@@ -507,6 +513,10 @@
           });
         }
         if(typeof raw.rate==="number" && isFinite(raw.rate) && raw.rate>0) s.rate=raw.rate;
+        if(raw.rateMode==="manual" || raw.rateMode==="auto") s.rateMode=raw.rateMode;
+        else if(s.rate!==DEFAULT_RATE) s.rateMode="manual"; /* rate changed before auto-update existed = manual */
+        if(typeof raw.rateUpdatedAt==="number" && isFinite(raw.rateUpdatedAt) && raw.rateUpdatedAt>0)
+          s.rateUpdatedAt=raw.rateUpdatedAt;
       }
     }catch(err){}
     return s;
@@ -527,6 +537,17 @@
     return s;
   }
   function approxNT(n){ return "約 "+fmtNT(n); }
+  function rateDateText(ts){
+    var d=new Date(ts);
+    var base=(d.getMonth()+1)+"/"+d.getDate();
+    if(d.getFullYear()!==new Date().getFullYear()) base=d.getFullYear()+"/"+base;
+    return base;
+  }
+  function rateStatusText(){ /* shown under the rate on the budget card */
+    if(budgetSettings.rateMode==="manual") return "手動設定";
+    if(budgetSettings.rateUpdatedAt) return rateDateText(budgetSettings.rateUpdatedAt)+" 更新";
+    return budgetSettings.rate===DEFAULT_RATE ? "預設值，尚未更新" : "尚未更新";
+  }
   function budgetCalc(){
     var byCat={};
     expenses().forEach(function(e){
@@ -733,7 +754,7 @@
       remainEl.className="remain over";
       remainEl.innerHTML="<small>總預算已超支</small>"+fmtNT(-calc.totalRemain);
     }
-    $("budgetRate").innerHTML="匯率 1¥ = NT$ "+fmtRate(budgetSettings.rate)+"<br>日幣換算後扣預算";
+    $("budgetRate").innerHTML="匯率 1¥ = NT$ "+fmtRate(budgetSettings.rate)+"<br>"+rateStatusText();
     var fill=$("budgetBarFill");
     fill.style.width=barWidth(calc.totalSpent,calc.totalBudget)+"%";
     fill.className=barClass(calc.totalSpent,calc.totalBudget);
@@ -1044,6 +1065,7 @@
       });
     });
     $("rateInput").value=fmtRate(budgetSettings.rate);
+    syncRateUI();
   }
   function openSettings(){
     clearTimeout(settingsTimer);
@@ -1062,6 +1084,48 @@
     document.body.style.overflow="";
     clearTimeout(settingsTimer);
     settingsTimer=setTimeout(function(){ $("settingsSheet").hidden=true; },300);
+  }
+
+  /* ---------------- exchange rate (auto-updated daily) ---------------- */
+  /* free, keyless API; verified to return JPY->TWD with CORS open */
+  var RATE_API="https://open.er-api.com/v6/latest/JPY";
+  var lastRateFetchAt=0;
+  function fetchRate(force){
+    if(budgetSettings.rateMode!=="auto" || !window.fetch) return;
+    var now=Date.now();
+    if(!force && now-lastRateFetchAt<30*60*1000) return;
+    lastRateFetchAt=now;
+    fetch(RATE_API).then(function(r){
+      if(!r.ok) throw new Error("rate fetch failed");
+      return r.json();
+    }).then(function(d){
+      if(budgetSettings.rateMode!=="auto") return; /* switched to manual while fetching */
+      var twd=d && d.rates ? d.rates.TWD : null;
+      if(typeof twd!=="number" || !isFinite(twd) || twd<=0 || twd>10) return;
+      budgetSettings.rate=Math.round(twd*10000)/10000;
+      /* the API's own publish time, so the date shown is the rate's date */
+      budgetSettings.rateUpdatedAt=
+        (typeof d.time_last_update_unix==="number" && d.time_last_update_unix>0)
+          ? d.time_last_update_unix*1000 : Date.now();
+      saveBudgetSettings();
+      render();
+      syncRateUI();
+    }).catch(function(){
+      /* offline or API down: keep the last stored rate, else the 0.20 default */
+    });
+  }
+  function syncRateUI(){
+    var manual=budgetSettings.rateMode==="manual";
+    $("rateHint").textContent = manual
+      ? "日幣支出以此換算扣預算，目前手動設定、不自動更新"
+      : "日幣支出以此換算扣預算，每天自動更新"
+        +(budgetSettings.rateUpdatedAt ? "（"+rateDateText(budgetSettings.rateUpdatedAt)+" 更新）" : "")
+        +"，改數字就變手動";
+    var btn=$("autoRateBtn");
+    btn.disabled=!manual;
+    btn.textContent=manual ? "恢復自動更新" : "自動更新中（每天更新）";
+    if(!manual && document.activeElement!==$("rateInput"))
+      $("rateInput").value=fmtRate(budgetSettings.rate);
   }
 
   /* ---------------- CSV export ---------------- */
@@ -1121,16 +1185,29 @@
     saveBudgetSettings();
     buildBudgetInputs();
     render();
+    fetchRate(true);
     toast("已恢復預設預算");
   };
   $("rateInput").addEventListener("input",function(){
     var v=parseFloat(this.value);
     if(isFinite(v) && v>0 && v<=10){
       budgetSettings.rate=v;
+      budgetSettings.rateMode="manual"; /* typed rate wins, auto-update stops */
+      budgetSettings.rateUpdatedAt=null;
       saveBudgetSettings();
       render();
+      syncRateUI();
     }
   });
+  $("autoRateBtn").onclick=function(){
+    if(budgetSettings.rateMode!=="manual") return;
+    budgetSettings.rateMode="auto";
+    saveBudgetSettings();
+    render();
+    syncRateUI();
+    fetchRate(true);
+    toast("已恢復自動更新");
+  };
   $("closeSheet").onclick=closeSheet;
   $("overlay").onclick=closeSheet;
   $("sheetJPY").onclick=function(){ form.currency="JPY"; syncFormUI(); $("amountInput").focus(); };
@@ -1162,6 +1239,10 @@
   });
 
   render();
+  fetchRate(); /* fresh rate on every open; home-screen apps may resume without reloading */
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden) fetchRate();
+  });
 })();
 </script>
 </body>
