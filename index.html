@@ -116,6 +116,49 @@
   .auto-rate-btn:active{transform:scale(.985)}
   .auto-rate-btn[disabled]{color:var(--muted);background:#eef4f2;cursor:default}
   .auto-rate-btn[disabled]:active{transform:none}
+  .budget-extra[hidden]{display:none}
+  .budget-empty{color:var(--muted);font-size:13.5px;font-weight:500;padding:10px 0 4px;margin:0}
+
+  /* budget item editor */
+  .bitem{border:1.5px solid var(--line);border-radius:16px;background:#fbfdfc;padding:12px;margin-bottom:10px}
+  .bitem-top{display:flex;align-items:center;gap:8px}
+  .bitem-name{
+    flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line);border-radius:13px;
+    padding:0 12px;font-family:inherit;font-size:15px;font-weight:900;color:var(--ink);background:#fff;
+  }
+  .bitem-name:focus{outline:none;border-color:var(--teal)}
+  .bitem-amt{display:flex;align-items:center;gap:5px;flex:none}
+  .bitem-amt span{font-size:12.5px;color:var(--muted);font-weight:700}
+  .bitem-amt .set-input{width:96px;background:#fff}
+  .bitem-del{
+    width:40px;height:46px;border-radius:13px;flex:none;display:grid;place-items:center;
+    color:var(--coral);background:var(--coral-soft);
+  }
+  .bitem-del:active{transform:scale(.94)}
+  .bitem-del svg{width:18px;height:18px}
+  .bitem-cats-label{font-size:12px;font-weight:900;color:var(--muted);margin:11px 0 7px}
+  .bitem-cats{display:flex;flex-wrap:wrap;gap:6px}
+  .cat-toggle{
+    min-height:37px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:700;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  }
+  .cat-toggle:active{transform:scale(.95)}
+  .cat-toggle.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .cat-toggle.elsewhere{background:#eef4f2;border-style:dashed;color:#93aaa3}
+  .bitem-none{color:var(--muted);font-size:13.5px;font-weight:500;padding:4px 2px 12px;margin:0}
+  .add-item-btn{
+    width:100%;min-height:54px;border-radius:16px;margin:2px 0 14px;
+    border:2px dashed var(--teal);background:var(--teal-soft);color:var(--teal-dark);
+    font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .add-item-btn:active{transform:scale(.985)}
+  .add-item-btn svg{width:19px;height:19px}
+  .settings-total{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    background:var(--teal-soft);border-radius:14px;padding:11px 14px;margin-bottom:6px;
+    font-size:14px;font-weight:700;color:var(--teal-dark);
+  }
+  .settings-total b{font-size:17px;font-weight:900;white-space:nowrap}
 
   /* ---------- day picker ---------- */
   .day-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
@@ -343,10 +386,7 @@
     <div class="budget-bar"><i id="budgetBarFill" style="width:0%"></i></div>
     <div class="budget-spent" id="budgetSpent"></div>
     <div class="budget-rows" id="budgetRows"></div>
-    <div class="budget-extra">
-      <div><span>其他（不扣預算）</span><b id="extraOther">約 NT$ 0</b></div>
-      <div><span>機＋酒（不算預算）</span><b id="extraFlightHotel">約 NT$ 0</b></div>
-    </div>
+    <div class="budget-extra" id="budgetExtra" hidden></div>
   </section>
 
   <!-- Day 1–6 picker -->
@@ -431,15 +471,20 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
-  <p class="set-hint">預算以台幣計，機＋酒不算。改完馬上重算，設定存在這台裝置裡。</p>
+  <p class="set-hint">預算以台幣計，改完即時生效、不用按儲存。每個分類只能歸一個項目：深綠是歸這一項，灰色虛線是已歸其他項目，點下去會移到這一項；沒歸任何項目的分類不扣預算。</p>
   <div id="budgetInputs"></div>
+  <button class="add-item-btn" id="addItemBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    新增預算項目
+  </button>
+  <div class="settings-total"><span id="settingsTotalLabel">總預算</span><b id="settingsTotal">NT$ 33,000</b></div>
   <div class="set-row">
     <label for="rateInput">匯率<small id="rateHint">1 日圓 = 幾台幣，日幣支出以此換算扣預算</small></label>
     <div class="set-input-wrap"><span>NT$</span><input class="set-input" id="rateInput" type="text" inputmode="decimal" autocomplete="off" aria-label="匯率，1 日圓等於幾台幣"></div>
   </div>
   <button class="auto-rate-btn" id="autoRateBtn" type="button">恢復自動更新</button>
   <button class="save-btn" id="doneSettings" type="button">完成</button>
-  <button class="reset-btn" id="resetBudget" type="button">恢復預設（總預算 NT$ 33,000、匯率自動更新）</button>
+  <button class="reset-btn" id="resetBudget" type="button">恢復預設（五項、總預算 NT$ 33,000、匯率自動更新）</button>
 </div>
 
 <!-- delete confirm -->
@@ -485,31 +530,76 @@
   var SYMBOL = { TWD:"NT$", JPY:"¥" };
   var CUR_NAME = { TWD:"台幣", JPY:"日幣" };
 
-  /* ---------------- budget (TWD; flight + hotel excluded) ---------------- */
+  /* ---------------- budget (TWD; customizable items) ---------------- */
   var BUDGET_KEY = "ge-ren-ji-zhang-ben:budget:v1";
-  var BUCKETS = [
-    {key:"airport",   label:"機場接送", sub:"",                    cats:["機場接送"],               iconCat:"機場接送", def:1000},
-    {key:"disney",    label:"迪士尼",   sub:"門票娛樂",            cats:["門票娛樂"],               iconCat:"門票娛樂", def:5000},
-    {key:"transport", label:"交通",     sub:"",                    cats:["交通"],                   iconCat:"交通",     def:5000},
-    {key:"food",      label:"餐飲",     sub:"",                    cats:["餐飲"],                   iconCat:"餐飲",     def:12000},
-    {key:"shopping",  label:"購物",     sub:"購物＋藥妝＋伴手禮",  cats:["購物","藥妝","伴手禮"],   iconCat:"購物",     def:10000}
+  /* default five items; 住宿機票 and 其他 start unassigned (not deducted) */
+  var DEFAULT_ITEMS = [
+    {id:"airport",   name:"機場接送", amount:1000,  cats:["機場接送"]},
+    {id:"disney",    name:"迪士尼",   amount:5000,  cats:["門票娛樂"]},
+    {id:"transport", name:"交通",     amount:5000,  cats:["交通"]},
+    {id:"food",      name:"餐飲",     amount:12000, cats:["餐飲"]},
+    {id:"shopping",  name:"購物",     amount:10000, cats:["購物","藥妝","伴手禮"]}
   ];
   var DEFAULT_RATE = 0.20;
+  function cloneItems(list){
+    return list.map(function(it){
+      return {id:it.id,name:it.name,amount:it.amount,cats:it.cats.slice()};
+    });
+  }
   function defaultBudgetSettings(){
-    var budgets={};
-    BUCKETS.forEach(function(b){ budgets[b.key]=b.def; });
     /* rateMode "auto": fetched daily on open; "manual": user typed a rate, never overwritten */
-    return {budgets:budgets, rate:DEFAULT_RATE, rateMode:"auto", rateUpdatedAt:null};
+    return {items:cloneItems(DEFAULT_ITEMS), rate:DEFAULT_RATE, rateMode:"auto", rateUpdatedAt:null};
+  }
+  function isCategory(name){
+    for(var i=0;i<CATEGORIES.length;i++) if(CATEGORIES[i].name===name) return true;
+    return false;
+  }
+  function sortCats(cats){
+    return cats.slice().sort(function(a,b){
+      var ia=99, ib=99;
+      CATEGORIES.forEach(function(c,i){
+        if(c.name===a) ia=i;
+        if(c.name===b) ib=i;
+      });
+      return ia-ib;
+    });
+  }
+  /* sanitize a stored item list: valid names/amounts, each category in at most one item */
+  function cleanItems(rawItems){
+    var seenIds={}, claimed={}, out=[];
+    rawItems.forEach(function(it){
+      if(!it || typeof it!=="object") return;
+      var id=(typeof it.id==="string" && it.id && !seenIds[it.id]) ? it.id : newItemId();
+      seenIds[id]=true;
+      var name=(typeof it.name==="string" && it.name.trim()) ? it.name.trim().slice(0,20) : "未命名項目";
+      var amount=(typeof it.amount==="number" && isFinite(it.amount) && it.amount>=0)
+        ? Math.round(it.amount) : 0;
+      var cats=[];
+      if(Array.isArray(it.cats)){
+        it.cats.forEach(function(c){
+          if(isCategory(c) && !claimed[c]){ claimed[c]=true; cats.push(c); }
+        });
+      }
+      out.push({id:id,name:name,amount:amount,cats:sortCats(cats)});
+    });
+    return out;
+  }
+  function newItemId(){
+    return "b"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   }
   function loadBudgetSettings(){
     var s=defaultBudgetSettings();
     try{
       var raw=JSON.parse(localStorage.getItem(BUDGET_KEY)||"null");
       if(raw && typeof raw==="object"){
-        if(raw.budgets && typeof raw.budgets==="object"){
-          BUCKETS.forEach(function(b){
-            var v=raw.budgets[b.key];
-            if(typeof v==="number" && isFinite(v) && v>=0) s.budgets[b.key]=v;
+        if(Array.isArray(raw.items)){
+          s.items=cleanItems(raw.items); /* an empty list is a real choice, keep it */
+        }else if(raw.budgets && typeof raw.budgets==="object"){
+          /* migrate the old fixed five buckets, keeping amounts the user changed */
+          s.items=cloneItems(DEFAULT_ITEMS);
+          s.items.forEach(function(it){
+            var v=raw.budgets[it.id];
+            if(typeof v==="number" && isFinite(v) && v>=0) it.amount=Math.round(v);
           });
         }
         if(typeof raw.rate==="number" && isFinite(raw.rate) && raw.rate>0) s.rate=raw.rate;
@@ -548,33 +638,47 @@
     if(budgetSettings.rateUpdatedAt) return rateDateText(budgetSettings.rateUpdatedAt)+" 更新";
     return budgetSettings.rate===DEFAULT_RATE ? "預設值，尚未更新" : "尚未更新";
   }
+  function itemSub(it){ /* categories covered, unless the single one is the item's own name */
+    if(!it.cats.length) return "未涵蓋分類";
+    if(it.cats.length===1 && it.cats[0]===it.name) return "";
+    return it.cats.join("＋");
+  }
   function budgetCalc(){
     var byCat={};
     expenses().forEach(function(e){
       var n=catName(e.category);
       byCat[n]=(byCat[n]||0)+toTWD(e);
     });
+    var assigned={};
     var totalBudget=0, totalSpent=0;
-    var buckets=BUCKETS.map(function(b){
+    var items=budgetSettings.items.map(function(it){
       var spent=0;
-      b.cats.forEach(function(c){ spent+=byCat[c]||0; });
-      var budget=budgetSettings.budgets[b.key];
-      totalBudget+=budget; totalSpent+=spent;
-      return {key:b.key,label:b.label,sub:b.sub,iconCat:b.iconCat,
-              spent:spent,budget:budget,remain:budget-spent};
+      it.cats.forEach(function(c){ assigned[c]=true; spent+=byCat[c]||0; });
+      totalBudget+=it.amount; totalSpent+=spent;
+      return {id:it.id,name:it.name,sub:itemSub(it),cats:it.cats.slice(),
+              iconCat:it.cats.length?it.cats[0]:"其他",
+              spent:spent,budget:it.amount,remain:it.amount-spent};
     });
-    var other=byCat["其他"]||0;
+    /* categories in no item: not deducted, listed separately below the items */
+    var unassigned=[];
+    CATEGORIES.forEach(function(c){
+      if(c.name==="其他" || c.name==="住宿機票") return; /* these two go last, as before */
+      if(!assigned[c.name]) unassigned.push({cat:c.name,amt:byCat[c.name]||0});
+    });
+    if(!assigned["其他"]) unassigned.push({cat:"其他",amt:byCat["其他"]||0});
+    if(!assigned["住宿機票"]) unassigned.push({cat:"住宿機票",amt:byCat["住宿機票"]||0});
+    var tripAll=0;
+    Object.keys(byCat).forEach(function(k){ tripAll+=byCat[k]; });
     var flightHotel=byCat["住宿機票"]||0;
-    var tripAll=totalSpent+other+flightHotel;
     return {
-      buckets:buckets,totalBudget:totalBudget,totalSpent:totalSpent,
-      totalRemain:totalBudget-totalSpent,other:other,flightHotel:flightHotel,
+      items:items,totalBudget:totalBudget,totalSpent:totalSpent,
+      totalRemain:totalBudget-totalSpent,unassigned:unassigned,
       tripAll:tripAll,tripNoFlightHotel:tripAll-flightHotel
     };
   }
-  function bucketForCategory(cat){
-    for(var i=0;i<BUCKETS.length;i++){
-      if(BUCKETS[i].cats.indexOf(cat)!==-1) return BUCKETS[i];
+  function itemForCategory(cat){
+    for(var i=0;i<budgetSettings.items.length;i++){
+      if(budgetSettings.items[i].cats.indexOf(cat)!==-1) return budgetSettings.items[i];
     }
     return null;
   }
@@ -760,22 +864,26 @@
     fill.className=barClass(calc.totalSpent,calc.totalBudget);
     $("budgetSpent").textContent="已花"+approxNT(calc.totalSpent)+" / 總預算 "+fmtNT(calc.totalBudget)
       +(calc.totalBudget>0 ? "（"+Math.round(calc.totalSpent/calc.totalBudget*100)+"%）" : "");
-    $("budgetRows").innerHTML=calc.buckets.map(function(b){
+    $("budgetRows").innerHTML = calc.items.length ? calc.items.map(function(b){
       var remainHtml = b.remain>=0
         ? '<span class="budget-remain">還剩'+approxNT(b.remain)+'</span>'
         : '<span class="budget-remain over">超支 '+fmtNT(-b.remain)+'</span>';
       var cls=barClass(b.spent,b.budget);
       return '<div class="budget-row">'+catIcon(b.iconCat)
         +'<div class="budget-main">'
-        +'<div class="budget-top"><b>'+esc(b.label)+'</b>'+remainHtml+'</div>'
+        +'<div class="budget-top"><b>'+esc(b.name)+'</b>'+remainHtml+'</div>'
         +'<div class="bar"><i class="'+cls+'" style="width:'+Math.max(b.spent>0?3:0,barWidth(b.spent,b.budget))+'%;background:'
         +(cls==="over"?"var(--coral)":cls==="warn"?"#e8a13d":catInfo(b.iconCat).color)+'"></i></div>'
         +'<div class="budget-sub">'+(b.sub?esc(b.sub)+" · ":"")
         +'已花'+approxNT(b.spent)+' / 預算 '+fmtNT(b.budget)+'</div>'
         +'</div></div>';
+    }).join("") : '<p class="budget-empty">還沒有預算項目，點「調整預算」新增。</p>';
+    var extra=$("budgetExtra");
+    extra.hidden=!calc.unassigned.length;
+    extra.innerHTML=calc.unassigned.map(function(u){
+      var label = u.cat==="住宿機票" ? "機＋酒（不算預算）" : u.cat+"（不扣預算）";
+      return '<div><span>'+esc(label)+'</span><b>'+approxNT(u.amt)+'</b></div>';
     }).join("");
-    $("extraOther").textContent=approxNT(calc.other);
-    $("extraFlightHotel").textContent=approxNT(calc.flightHotel);
   }
 
   function renderDayGrid(){
@@ -985,87 +1093,169 @@
     state.scope=dayOf(saved.date);
     closeSheet();
     render();
-    /* tell the user what is left in this budget bucket and overall */
+    /* tell the user what is left in this category's budget item and overall */
     var calc=budgetCalc();
     var totalPart = calc.totalRemain>=0
       ? "總預算還剩"+approxNT(calc.totalRemain)
       : "總預算已超支 "+fmtNT(-calc.totalRemain);
+    var owner=itemForCategory(saved.category);
+    var row=null;
+    if(owner) calc.items.forEach(function(b){ if(b.id===owner.id) row=b; });
     var msg;
-    if(saved.category==="住宿機票"){
+    if(row){
+      msg=(row.remain>=0
+        ? row.name+"還剩"+approxNT(row.remain)
+        : row.name+"已超支 "+fmtNT(-row.remain))+"，"+totalPart;
+    }else if(saved.category==="住宿機票"){
       msg="機＋酒不算預算，"+totalPart;
-    }else if(saved.category==="其他"){
-      msg="其他不扣預算，"+totalPart;
     }else{
-      var bk=bucketForCategory(saved.category);
-      var row=null;
-      calc.buckets.forEach(function(b){ if(bk && b.key===bk.key) row=b; });
-      if(row){
-        msg=(row.remain>=0
-          ? row.label+"還剩"+approxNT(row.remain)
-          : row.label+"已超支 "+fmtNT(-row.remain))+"，"+totalPart;
-      }else{
-        msg="記好了，"+totalPart;
-      }
+      msg=saved.category+"不扣預算，"+totalPart;
     }
     toast((wasEditing?"已更新 · ":"記好了 · ")+msg, 3800);
   }
 
-  /* delete confirm */
-  var pendingDelete=null;
-  function askDelete(){
-    var e=entries.filter(function(x){ return x.id===editingId; })[0];
-    if(!e) return;
-    pendingDelete=e.id;
-    var d=dayOf(e.date);
-    $("modalText").textContent=catName(e.category)
-      +(e.note?"（"+e.note+"）":"")+" "+fmtCur(e.amount,e.currency)
-      +"，"+(d>0?"Day "+d+" · ":"")+fullDate(e.date)+"。刪掉就找不回來了。";
+  /* confirm modal (entry delete, budget item delete, reset) */
+  var pendingConfirm=null;
+  function showConfirm(title,text,confirmLabel,onConfirm){
+    pendingConfirm=onConfirm;
+    $("modalTitle").textContent=title;
+    $("modalText").textContent=text;
+    $("modalConfirm").textContent=confirmLabel;
     var wrap=$("modalWrap");
     clearTimeout(modalTimer);
     wrap.hidden=false;
     requestAnimationFrame(function(){ wrap.classList.add("show"); });
   }
+  function askDelete(){
+    var e=entries.filter(function(x){ return x.id===editingId; })[0];
+    if(!e) return;
+    var d=dayOf(e.date);
+    showConfirm("刪除這一筆？",
+      catName(e.category)
+        +(e.note?"（"+e.note+"）":"")+" "+fmtCur(e.amount,e.currency)
+        +"，"+(d>0?"Day "+d+" · ":"")+fullDate(e.date)+"。刪掉就找不回來了。",
+      "刪除",
+      function(){
+        entries=entries.filter(function(x){ return x.id!==e.id; });
+        saveEntries();
+        closeSheet();
+        render();
+        toast("已刪除");
+      });
+  }
   function closeModal(){
     var wrap=$("modalWrap");
     wrap.classList.remove("show");
-    pendingDelete=null;
+    pendingConfirm=null;
     clearTimeout(modalTimer);
     modalTimer=setTimeout(function(){ wrap.hidden=true; },220);
   }
-  function doDelete(){
-    if(!pendingDelete) return;
-    entries=entries.filter(function(e){ return e.id!==pendingDelete; });
-    saveEntries();
+  function doConfirm(){
+    var cb=pendingConfirm;
     closeModal();
-    closeSheet();
-    render();
-    toast("已刪除");
+    if(cb) cb();
   }
 
   /* ---------------- budget settings sheet ---------------- */
   var settingsTimer=null;
+  function findItem(id){
+    for(var i=0;i<budgetSettings.items.length;i++)
+      if(budgetSettings.items[i].id===id) return budgetSettings.items[i];
+    return null;
+  }
+  function syncSettingsTotal(){
+    var total=0;
+    budgetSettings.items.forEach(function(it){ total+=it.amount; });
+    $("settingsTotalLabel").textContent="總預算（"+budgetSettings.items.length+" 項）";
+    $("settingsTotal").textContent=fmtNT(total);
+  }
   function buildBudgetInputs(){
-    $("budgetInputs").innerHTML=BUCKETS.map(function(b){
-      return '<div class="set-row">'
-        +'<label for="budget-'+b.key+'">'+esc(b.label)
-        +(b.sub?'<small>'+esc(b.sub)+'</small>':"")
-        +'</label>'
-        +'<div class="set-input-wrap"><span>NT$</span>'
-        +'<input class="set-input" id="budget-'+b.key+'" data-key="'+b.key+'" type="text" inputmode="numeric" autocomplete="off" value="'+budgetSettings.budgets[b.key]+'" aria-label="'+esc(b.label)+'預算">'
-        +'</div></div>';
-    }).join("");
-    Array.prototype.forEach.call($("budgetInputs").querySelectorAll(".set-input"),function(inp){
-      inp.addEventListener("input",function(){
-        var v=parseFloat(inp.value.replace(/,/g,""));
-        if(isFinite(v) && v>=0){
-          budgetSettings.budgets[inp.getAttribute("data-key")]=Math.round(v);
-          saveBudgetSettings();
-          render();
-        }
-      });
+    var ownerOf={};
+    budgetSettings.items.forEach(function(it){
+      it.cats.forEach(function(c){ ownerOf[c]=it; });
     });
+    $("budgetInputs").innerHTML = budgetSettings.items.length
+      ? budgetSettings.items.map(function(it){
+          var chips=CATEGORIES.map(function(c){
+            var mine=it.cats.indexOf(c.name)!==-1;
+            var elsewhere=!mine && !!ownerOf[c.name];
+            return '<button type="button" class="cat-toggle'+(mine?" on":elsewhere?" elsewhere":"")+'"'
+              +' data-toggle-cat="'+esc(c.name)+'" data-item="'+esc(it.id)+'" aria-pressed="'+mine+'"'
+              +(elsewhere?' aria-label="'+esc(c.name)+'，目前歸在「'+esc(ownerOf[c.name].name)+'」，點了會移到這一項"':"")
+              +'>'+esc(c.name)+'</button>';
+          }).join("");
+          return '<div class="bitem">'
+            +'<div class="bitem-top">'
+            +'<input class="bitem-name" type="text" maxlength="20" autocomplete="off"'
+            +' data-name-for="'+esc(it.id)+'" value="'+esc(it.name)+'" aria-label="預算項目名稱">'
+            +'<div class="bitem-amt"><span>NT$</span>'
+            +'<input class="set-input" type="text" inputmode="numeric" autocomplete="off"'
+            +' data-amount-for="'+esc(it.id)+'" value="'+it.amount+'" aria-label="'+esc(it.name)+'預算金額"></div>'
+            +'<button type="button" class="bitem-del" data-delete-item="'+esc(it.id)+'" aria-label="刪除「'+esc(it.name)+'」">'
+            +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l1 12a1.8 1.8 0 0 0 1.8 1.7h5.4A1.8 1.8 0 0 0 16.5 19l1-12M10 11v6M14 11v6"/></svg>'
+            +'</button></div>'
+            +'<div class="bitem-cats-label">涵蓋分類</div>'
+            +'<div class="bitem-cats">'+chips+'</div>'
+            +'</div>';
+        }).join("")
+      : '<p class="bitem-none">還沒有預算項目，點下方「新增預算項目」開始。</p>';
+    syncSettingsTotal();
     $("rateInput").value=fmtRate(budgetSettings.rate);
     syncRateUI();
+  }
+  function rebuildBudgetInputs(){ /* keep the sheet where the user was scrolled to */
+    var sheet=$("settingsSheet"), st=sheet.scrollTop;
+    buildBudgetInputs();
+    sheet.scrollTop=st;
+  }
+  function addBudgetItem(){
+    var it={id:newItemId(),name:"新預算項目",amount:0,cats:[]};
+    budgetSettings.items.push(it);
+    saveBudgetSettings();
+    buildBudgetInputs();
+    render();
+    var inp=$("budgetInputs").querySelector('[data-name-for="'+it.id+'"]');
+    if(inp){
+      inp.scrollIntoView({block:"center"});
+      inp.focus();
+      inp.select();
+    }
+  }
+  function askDeleteItem(id){
+    var it=findItem(id);
+    if(!it) return;
+    var text="「"+it.name+"」（預算 "+fmtNT(it.amount)+"）會被刪掉，"
+      +(it.cats.length
+        ? "它涵蓋的分類（"+it.cats.join("、")+"）會變成不扣預算。"
+        : "它沒有涵蓋任何分類。")
+      +"記帳紀錄不受影響。";
+    showConfirm("刪除這個預算項目？",text,"刪除",function(){
+      budgetSettings.items=budgetSettings.items.filter(function(x){ return x.id!==id; });
+      saveBudgetSettings();
+      rebuildBudgetInputs();
+      render();
+      toast("已刪除「"+it.name+"」");
+    });
+  }
+  function toggleItemCat(itemId,cat){
+    var it=findItem(itemId);
+    if(!it) return;
+    var movedFrom=null;
+    if(it.cats.indexOf(cat)!==-1){
+      it.cats=it.cats.filter(function(c){ return c!==cat; });
+    }else{
+      budgetSettings.items.forEach(function(other){
+        if(other.id!==itemId && other.cats.indexOf(cat)!==-1){
+          movedFrom=other.name;
+          other.cats=other.cats.filter(function(c){ return c!==cat; });
+        }
+      });
+      it.cats=sortCats(it.cats.concat([cat]));
+    }
+    saveBudgetSettings();
+    rebuildBudgetInputs();
+    render();
+    if(movedFrom) toast(cat+"已從「"+movedFrom+"」移到「"+it.name+"」");
   }
   function openSettings(){
     clearTimeout(settingsTimer);
@@ -1180,13 +1370,65 @@
   $("closeSettings").onclick=closeSettings;
   $("settingsOverlay").onclick=closeSettings;
   $("doneSettings").onclick=function(){ closeSettings(); toast("預算已更新"); };
+  $("addItemBtn").onclick=addBudgetItem;
+  /* budget item editor: name/amount apply as you type, chips and delete via delegation */
+  $("budgetInputs").addEventListener("input",function(ev){
+    var t=ev.target;
+    var nameFor=t.getAttribute && t.getAttribute("data-name-for");
+    var amountFor=t.getAttribute && t.getAttribute("data-amount-for");
+    if(nameFor){
+      var it=findItem(nameFor);
+      if(it){ it.name=t.value.slice(0,20); saveBudgetSettings(); render(); }
+    }else if(amountFor){
+      var item=findItem(amountFor);
+      var v=parseFloat(String(t.value).replace(/,/g,""));
+      if(item && isFinite(v) && v>=0){
+        item.amount=Math.round(v);
+        saveBudgetSettings();
+        syncSettingsTotal();
+        render();
+      }
+    }
+  });
+  $("budgetInputs").addEventListener("focusout",function(ev){
+    var t=ev.target;
+    if(!t.getAttribute) return;
+    var nameFor=t.getAttribute("data-name-for");
+    var amountFor=t.getAttribute("data-amount-for");
+    if(nameFor){
+      var it=findItem(nameFor);
+      if(it){
+        it.name=it.name.trim() || "未命名項目";
+        t.value=it.name;
+        saveBudgetSettings(); render();
+      }
+    }else if(amountFor){
+      var item=findItem(amountFor);
+      if(item) t.value=String(item.amount); /* clear a half-typed/invalid amount */
+    }
+  });
+  $("budgetInputs").addEventListener("click",function(ev){
+    var t=ev.target;
+    while(t && t!==$("budgetInputs") && !(t.getAttribute && (t.getAttribute("data-toggle-cat")||t.getAttribute("data-delete-item"))))
+      t=t.parentNode;
+    if(!t || t===$("budgetInputs") || !t.getAttribute) return;
+    if(t.getAttribute("data-toggle-cat"))
+      toggleItemCat(t.getAttribute("data-item"),t.getAttribute("data-toggle-cat"));
+    else if(t.getAttribute("data-delete-item"))
+      askDeleteItem(t.getAttribute("data-delete-item"));
+  });
   $("resetBudget").onclick=function(){
-    budgetSettings=defaultBudgetSettings();
-    saveBudgetSettings();
-    buildBudgetInputs();
-    render();
-    fetchRate(true);
-    toast("已恢復預設預算");
+    showConfirm("恢復預設預算？",
+      "會回到五個預設項目（機場接送 1,000、迪士尼 5,000、交通 5,000、餐飲 12,000、購物 10,000），自訂項目和分類歸屬會被清掉，匯率也會回到自動更新。記帳紀錄不受影響。",
+      "恢復預設",
+      function(){
+        budgetSettings=defaultBudgetSettings();
+        saveBudgetSettings();
+        rebuildBudgetInputs();
+        render();
+        fetchRate(true);
+        toast("已恢復預設預算");
+      });
   };
   $("rateInput").addEventListener("input",function(){
     var v=parseFloat(this.value);
@@ -1217,7 +1459,7 @@
   $("deleteBtn").onclick=askDelete;
   $("modalCancel").onclick=closeModal;
   $("modalBg").onclick=closeModal;
-  $("modalConfirm").onclick=doDelete;
+  $("modalConfirm").onclick=doConfirm;
 
   $("amountInput").addEventListener("input",function(){
     var v=this.value.replace(/[^\d.]/g,"");
