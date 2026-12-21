@@ -20,7 +20,7 @@
   :root{
     --bg:#f2f7f5; --card:#ffffff; --ink:#17352f; --muted:#6b7f7a; --line:#e3ede9;
     --teal:#0e7c6b; --teal-dark:#0a5f52; --teal-soft:#e2f2ee;
-    --coral:#e85d4d; --coral-soft:#fdecea; --green:#0e9f6e; --amber:#d97706;
+    --coral:#e85d4d; --coral-soft:#fdecea;
     --shadow:0 6px 24px rgba(14,80,68,.08); --radius:20px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -35,21 +35,13 @@
   button:focus-visible,input:focus-visible{outline:3px solid rgba(14,124,107,.35);outline-offset:2px}
   .wrap{max-width:560px;margin:0 auto;padding:14px 16px 8px}
 
-  /* ---------- top controls ---------- */
+  /* ---------- top ---------- */
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 14px}
-  .month-nav{display:flex;align-items:center;gap:2px}
-  .month-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--teal-dark);background:var(--card);box-shadow:var(--shadow)}
-  .month-btn:active{transform:scale(.94)}
-  .month-btn svg{width:18px;height:18px}
-  .month-label{min-width:102px;text-align:center}
-  .month-label b{font-size:17.5px;font-weight:900;letter-spacing:.01em;display:block;line-height:1.2;white-space:nowrap}
-  .month-label span{font-size:11px;color:var(--muted);font-weight:500}
-  .back-month{font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-soft);border-radius:999px;padding:6px 10px;min-height:32px}
-  .back-month[hidden]{display:none}
-
-  .seg{display:flex;background:#e6efec;border-radius:999px;padding:3px;gap:2px}
-  .seg button{min-height:36px;padding:0 11px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap;transition:background .15s,color .15s}
-  .seg button.on{background:var(--card);color:var(--teal-dark);box-shadow:0 2px 8px rgba(14,80,68,.14)}
+  .trip-title b{font-size:19px;font-weight:900;letter-spacing:.01em;display:block;line-height:1.25}
+  .trip-title span{font-size:12.5px;color:var(--muted);font-weight:500}
+  .export-btn{font-size:13px;font-weight:700;color:var(--teal);background:var(--teal-soft);border-radius:999px;padding:0 14px;min-height:38px;display:inline-flex;align-items:center;gap:6px;flex:none}
+  .export-btn:active{transform:scale(.96)}
+  .export-btn svg{width:15px;height:15px}
 
   /* ---------- overview ---------- */
   .overview{
@@ -60,28 +52,42 @@
   .overview::after{content:"";position:absolute;right:-52px;top:-52px;width:168px;height:168px;border-radius:50%;background:rgba(255,255,255,.12)}
   .overview::before{content:"";position:absolute;right:44px;bottom:-84px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
   .ov-label{font-size:13px;font-weight:500;opacity:.85;position:relative;z-index:1}
-  .ov-balance{font-size:38px;font-weight:900;letter-spacing:.01em;line-height:1.15;margin:2px 0 14px;position:relative;z-index:1;word-break:break-all}
-  .ov-balance small{font-size:17px;font-weight:700;opacity:.85;margin-right:4px}
+  .ov-total{font-size:38px;font-weight:900;letter-spacing:.01em;line-height:1.15;margin:2px 0 14px;position:relative;z-index:1;word-break:break-all}
+  .ov-total small{font-size:17px;font-weight:700;opacity:.85;margin-right:4px}
   .ov-row{display:flex;gap:12px;position:relative;z-index:1}
-  .ov-cell{flex:1;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  .ov-cell span{font-size:12px;opacity:.85;display:flex;align-items:center;gap:5px}
-  .ov-cell b{font-size:18px;font-weight:900;display:block;margin-top:1px;word-break:break-all}
-  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-  .dot.in{background:#7bf0c4}.dot.out{background:#ffb3a7}
-
-  .other-cur{
-    width:100%;margin-top:12px;background:var(--card);border:1.5px dashed #bcd8d1;color:var(--teal-dark);
-    border-radius:14px;padding:11px 14px;font-size:13.5px;font-weight:700;min-height:44px;
+  .ov-cell{
+    flex:1;background:rgba(255,255,255,.12);border:2px solid transparent;border-radius:14px;
+    padding:10px 14px;text-align:left;color:#fff;min-height:64px;
   }
-  .other-cur[hidden]{display:none}
+  .ov-cell:active{transform:scale(.98)}
+  .ov-cell.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.75)}
+  .ov-cell span{font-size:12px;opacity:.9;display:block}
+  .ov-cell b{font-size:18px;font-weight:900;display:block;margin-top:1px;word-break:break-all}
+
+  /* ---------- day picker ---------- */
+  .day-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .day-chip{
+    background:var(--card);border:2px solid transparent;border-radius:16px;box-shadow:var(--shadow);
+    padding:9px 4px 8px;text-align:center;min-height:74px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  }
+  .day-chip:active{transform:scale(.96)}
+  .day-chip b{font-size:14.5px;font-weight:900;line-height:1.25}
+  .day-chip .d-date{font-size:11px;color:var(--muted);font-weight:500;line-height:1.3}
+  .day-chip .d-amt{font-size:12px;font-weight:700;color:var(--muted);line-height:1.35;word-break:break-all}
+  .day-chip.on{border-color:var(--teal);background:var(--teal-soft)}
+  .day-chip.on b{color:var(--teal-dark)}
+  .day-chip.on .d-amt{color:var(--teal-dark)}
+  .day-chip .today-tag{
+    font-size:10px;font-weight:900;color:#fff;background:var(--coral);
+    border-radius:999px;padding:1px 7px;line-height:1.5;margin-bottom:2px;
+  }
 
   /* ---------- cards & sections ---------- */
   .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px}
   .card h2{font-size:16px;font-weight:900;margin:0}
   .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-  .export-btn{font-size:13px;font-weight:700;color:var(--teal);background:var(--teal-soft);border-radius:999px;padding:0 14px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
-  .export-btn:active{transform:scale(.96)}
-  .export-btn svg{width:15px;height:15px}
+  .card-head .count{font-size:12.5px;color:var(--muted);font-weight:500}
 
   /* stats */
   .stat-row{display:flex;align-items:center;gap:12px;padding:9px 0}
@@ -95,29 +101,28 @@
   .stat-top .pct{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
   .bar{height:7px;background:#edf3f1;border-radius:99px;margin-top:6px;overflow:hidden}
   .bar i{display:block;height:100%;border-radius:99px;transition:width .45s ease}
+  .stats-empty{color:var(--muted);font-size:13.5px;padding:10px 0 4px;margin:0}
 
   /* list */
   .day-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 4px 7px}
+  .day-head:first-child{padding-top:8px}
   .day-head b{font-size:13.5px;font-weight:900;color:var(--teal-dark)}
   .day-head span{font-size:12.5px;color:var(--muted);font-weight:500}
-  .day-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-  .entry{width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left;min-height:64px}
+  .day-card{background:#fbfdfc;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .entry{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;min-height:64px}
   .entry+.entry{border-top:1px solid var(--line)}
   .entry:active{background:#f4faf8}
   .entry-main{flex:1;min-width:0}
   .entry-main b{font-size:15px;font-weight:700;display:block}
   .entry-main span{font-size:12.5px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .entry-amt{font-size:16px;font-weight:900;white-space:nowrap}
-  .entry-amt.out{color:var(--ink)}
-  .entry-amt.in{color:var(--green)}
 
-  .empty{text-align:center;padding:30px 18px 26px}
+  .empty{text-align:center;padding:26px 18px 22px}
   .empty svg{width:64px;height:64px;margin-bottom:8px}
   .empty b{font-size:16px;font-weight:900;display:block;margin-bottom:4px}
   .empty p{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
   .empty .cta{background:var(--teal);color:#fff;font-weight:900;font-size:15px;border-radius:999px;padding:0 26px;min-height:46px;box-shadow:0 8px 18px rgba(14,124,107,.3)}
   .empty .cta:active{transform:scale(.96)}
-  .stats-empty{color:var(--muted);font-size:13.5px;padding:10px 0 4px;margin:0}
 
   .foot-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;padding:20px 24px 4px}
 
@@ -154,10 +159,15 @@
   .close-btn{width:38px;height:38px;border-radius:50%;background:#eef4f2;display:grid;place-items:center;color:var(--muted)}
   .close-btn svg{width:16px;height:16px}
 
-  .type-seg{display:flex;background:#e6efec;border-radius:14px;padding:4px;gap:4px}
-  .type-seg button{flex:1;min-height:44px;border-radius:11px;font-size:15.5px;font-weight:900;color:var(--muted);transition:background .15s,color .15s}
-  .type-seg button.on-out{background:var(--coral);color:#fff;box-shadow:0 4px 12px rgba(232,93,77,.35)}
-  .type-seg button.on-in{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(14,159,110,.35)}
+  /* currency toggle: big, easy to tap */
+  .cur-big{display:flex;background:#e6efec;border-radius:16px;padding:4px;gap:4px}
+  .cur-big button{
+    flex:1;min-height:52px;border-radius:13px;font-size:16px;font-weight:900;color:var(--muted);
+    transition:background .15s,color .15s;
+  }
+  .cur-big button small{font-size:12.5px;font-weight:700;opacity:.8;margin-left:2px}
+  .cur-big button.on{background:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(14,124,107,.35)}
+  .cur-big button:active{transform:scale(.98)}
 
   .amount-row{display:flex;align-items:center;gap:8px;padding:13px 2px 5px;border-bottom:2.5px solid var(--line)}
   .amount-row:focus-within{border-color:var(--teal)}
@@ -168,8 +178,6 @@
     font-variant-numeric:tabular-nums;
   }
   #amountInput::placeholder{color:#c3d4cf}
-  .cur-seg{flex:none}
-  .cur-seg button{min-height:38px;padding:0 12px;font-size:13.5px}
   .amount-hint{font-size:12.5px;color:var(--coral);font-weight:700;min-height:18px;padding:5px 2px 0;margin:0}
   .shake{animation:shake .3s}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -194,6 +202,7 @@
   }
   .text-input:focus{outline:none;border-color:var(--teal)}
   input[type="date"].text-input{appearance:none;-webkit-appearance:none}
+  .date-hint{font-size:12.5px;font-weight:700;color:var(--teal-dark);margin:6px 2px 0;min-height:17px}
 
   .save-btn{
     width:100%;min-height:52px;border-radius:16px;margin-top:17px;color:#fff;
@@ -201,7 +210,6 @@
     box-shadow:0 10px 22px rgba(14,124,107,.3);
   }
   .save-btn:active{transform:scale(.985)}
-  .save-btn.in{background:var(--green)}
   .delete-btn{
     width:100%;min-height:48px;border-radius:16px;margin-top:10px;
     font-size:15px;font-weight:900;color:var(--coral);background:var(--coral-soft);
@@ -239,56 +247,51 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- month + currency -->
+  <!-- trip title + export -->
   <div class="topbar">
-    <div class="month-nav">
-      <button class="month-btn" id="prevMonth" aria-label="上個月">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <div class="month-label"><b id="monthTitle">—</b><span id="monthSub"></span></div>
-      <button class="month-btn" id="nextMonth" aria-label="下個月">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
+    <div class="trip-title">
+      <b>東京六日行</b>
+      <span>2027/1/18（一）–1/23（六）</span>
     </div>
-    <div class="seg" role="group" aria-label="幣別">
-      <button id="curTWD" type="button">NT$ 台幣</button>
-      <button id="curJPY" type="button">¥ 日幣</button>
-    </div>
-  </div>
-  <div style="text-align:center;margin:-6px 0 12px">
-    <button class="back-month" id="backMonth" type="button" hidden>回到本月</button>
+    <button class="export-btn" id="exportBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+      匯出 CSV
+    </button>
   </div>
 
-  <!-- overview -->
-  <section class="overview" aria-label="本月總覽">
-    <div class="ov-label" id="ovLabel">本月結餘</div>
-    <div class="ov-balance" id="ovBalance"><small>NT$</small>0</div>
+  <!-- whole-trip totals, currencies kept separate -->
+  <section class="overview" aria-label="整趟總支出">
+    <div class="ov-label" id="ovLabel">整趟總支出（日幣）</div>
+    <div class="ov-total" id="ovTotal"><small>¥</small>0</div>
     <div class="ov-row">
-      <div class="ov-cell"><span><i class="dot in"></i>收入</span><b id="ovIncome">0</b></div>
-      <div class="ov-cell"><span><i class="dot out"></i>支出</span><b id="ovExpense">0</b></div>
+      <button class="ov-cell" id="cellJPY" type="button" aria-pressed="true">
+        <span>¥ 日幣</span><b id="totalJPY">¥ 0</b>
+      </button>
+      <button class="ov-cell" id="cellTWD" type="button" aria-pressed="false">
+        <span>NT$ 台幣</span><b id="totalTWD">NT$ 0</b>
+      </button>
     </div>
   </section>
-  <button class="other-cur" id="otherCur" type="button" hidden></button>
 
-  <!-- stats -->
-  <section class="card" aria-label="支出分類統計">
-    <div class="card-head"><h2 id="statsTitle">支出分類</h2></div>
+  <!-- Day 1–6 picker -->
+  <div class="day-grid" id="dayGrid" role="group" aria-label="選擇日期範圍"></div>
+
+  <!-- category stats -->
+  <section class="card" aria-label="分類統計">
+    <div class="card-head"><h2 id="statsTitle">整趟分類</h2></div>
     <div id="statsBody"></div>
   </section>
 
-  <!-- list -->
-  <section class="card" aria-label="明細" style="padding-bottom:8px">
+  <!-- entries -->
+  <section class="card" aria-label="明細" style="padding-bottom:14px">
     <div class="card-head">
-      <h2 id="listTitle">明細</h2>
-      <button class="export-btn" id="exportBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
-        匯出 CSV
-      </button>
+      <h2 id="listTitle">整趟明細</h2>
+      <span class="count" id="listCount"></span>
     </div>
     <div id="listBody"></div>
   </section>
 
-  <p class="foot-note">資料存在這台裝置的瀏覽器裡，不會上傳。<br>換手機或清瀏覽器資料前，先匯出 CSV 備份。</p>
+  <p class="foot-note">資料存在這台裝置裡，換手機或清瀏覽器資料前先匯出 CSV。</p>
 </div>
 
 <!-- bottom add -->
@@ -312,18 +315,14 @@
     </button>
   </div>
 
-  <div class="type-seg" role="group" aria-label="支出或收入">
-    <button id="typeOut" type="button">支出</button>
-    <button id="typeIn" type="button">收入</button>
+  <div class="cur-big" role="group" aria-label="幣別">
+    <button id="sheetJPY" type="button">¥ 日幣<small>JPY</small></button>
+    <button id="sheetTWD" type="button">NT$ 台幣<small>TWD</small></button>
   </div>
 
   <div class="amount-row" id="amountRow">
-    <span class="amount-sym" id="amountSym">NT$</span>
+    <span class="amount-sym" id="amountSym">¥</span>
     <input id="amountInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="金額">
-    <div class="seg cur-seg" role="group" aria-label="記帳幣別">
-      <button id="sheetTWD" type="button">台幣</button>
-      <button id="sheetJPY" type="button">日幣</button>
-    </div>
   </div>
   <p class="amount-hint" id="amountHint"></p>
 
@@ -334,10 +333,11 @@
     <div>
       <div class="field-label">日期</div>
       <input class="text-input" id="dateInput" type="date" aria-label="日期">
+      <p class="date-hint" id="dateHint"></p>
     </div>
     <div>
       <div class="field-label">備註（可不填）</div>
-      <input class="text-input" id="noteInput" type="text" maxlength="60" placeholder="例：午餐、車票" aria-label="備註">
+      <input class="text-input" id="noteInput" type="text" maxlength="60" placeholder="例：拉麵、車票" aria-label="備註">
     </div>
   </div>
 
@@ -364,31 +364,28 @@
 (function(){
   "use strict";
 
-  /* ---------------- data ---------------- */
-  var STORE_KEY = "ge-ren-ji-zhang-ben:v1";
-  var PREF_KEY  = "ge-ren-ji-zhang-ben:prefs";
+  /* ---------------- trip ---------------- */
+  var TRIP_DATES = ["2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23"];
+  var WEEK = ["日","一","二","三","四","五","六"];
 
-  var CATEGORIES = {
-    expense: [
-      {name:"餐飲", color:"#ea6a1e", bg:"#fff1e4", icon:'<path d="M4 13h16a8 8 0 0 1-16 0Z"/><path d="M8.5 9.5c0-1.6 1.4-1.8 1.4-3.4M13 9.5c0-1.6 1.4-1.8 1.4-3.4"/>'},
-      {name:"交通", color:"#2563eb", bg:"#e8f0fe", icon:'<rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M8 20l1.5-3M16 20l-1.5-3"/><circle cx="8" cy="14" r=".6" fill="currentColor"/><circle cx="16" cy="14" r=".6" fill="currentColor"/>'},
-      {name:"購物", color:"#db2777", bg:"#fce7f3", icon:'<path d="M5.5 8h13l-1.2 12a1.8 1.8 0 0 1-1.8 1.6h-7A1.8 1.8 0 0 1 6.7 20L5.5 8Z"/><path d="M9 10.5V6.8a3 3 0 0 1 6 0v3.7"/>'},
-      {name:"娛樂", color:"#7c3aed", bg:"#efe9fd", icon:'<circle cx="12" cy="12" r="8.5"/><path d="M10 8.8v6.4L15.4 12 10 8.8Z" fill="currentColor" stroke="none"/>'},
-      {name:"住宿", color:"#0891b2", bg:"#e0f5fa", icon:'<path d="M3 18.5v-8M3 14h18v4.5M3 16.5h18"/><circle cx="7.2" cy="11.2" r="1.9"/><path d="M11 14v-1.6A1.9 1.9 0 0 1 12.9 10.5H19a2 2 0 0 1 2 2V14"/>'},
-      {name:"醫療", color:"#dc2626", bg:"#fde8e8", icon:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2v7.6M8.2 12h7.6"/>'},
-      {name:"生活", color:"#059669", bg:"#e2f4ec", icon:'<path d="M4 11.2 12 4l8 7.2"/><path d="M6 9.8V20h12V9.8"/><path d="M9.8 20v-5h4.4v5"/>'},
-      {name:"其他", color:"#64748b", bg:"#eef2f5", icon:'<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>'}
-    ],
-    income: [
-      {name:"薪水", color:"#059669", bg:"#e2f4ec", icon:'<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2.5 2.5 0 0 1 2.5-2.5h1A2.5 2.5 0 0 1 15 6v1.5M3.5 13h17"/>'},
-      {name:"獎金", color:"#d97706", bg:"#fdf0dc", icon:'<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M12 10v10M4 14h16"/><path d="M12 10a2.6 2.6 0 1 1 2.6-2.6C14.6 9 12 10 12 10Zm0 0a2.6 2.6 0 1 0-2.6-2.6C9.4 9 12 10 12 10Z"/>'},
-      {name:"投資", color:"#2563eb", bg:"#e8f0fe", icon:'<path d="M4 4v15a1.5 1.5 0 0 0 1.5 1.5H20"/><path d="M7.5 15.5 11 11l3 2.5 4.8-5.5"/><path d="M15.2 7.8h3.8v3.8"/>'},
-      {name:"其他", color:"#64748b", bg:"#eef2f5", icon:'<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>'}
-    ]
-  };
+  /* ---------------- data ---------------- */
+  var STORE_KEY = "ge-ren-ji-zhang-ben:v1";       /* entries: unchanged, old records kept */
+  var PREF_KEY  = "ge-ren-ji-zhang-ben:prefs:v2"; /* v2 so the default currency becomes JPY */
+
+  var CATEGORIES = [
+    {name:"餐飲", color:"#ea6a1e", bg:"#fff1e4", icon:'<path d="M4 13h16a8 8 0 0 1-16 0Z"/><path d="M8.5 9.5c0-1.6 1.4-1.8 1.4-3.4M13 9.5c0-1.6 1.4-1.8 1.4-3.4"/>'},
+    {name:"交通", color:"#2563eb", bg:"#e8f0fe", icon:'<rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M8 20l1.5-3M16 20l-1.5-3"/><circle cx="8" cy="14" r=".6" fill="currentColor"/><circle cx="16" cy="14" r=".6" fill="currentColor"/>'},
+    {name:"購物", color:"#db2777", bg:"#fce7f3", icon:'<path d="M5.5 8h13l-1.2 12a1.8 1.8 0 0 1-1.8 1.6h-7A1.8 1.8 0 0 1 6.7 20L5.5 8Z"/><path d="M9 10.5V6.8a3 3 0 0 1 6 0v3.7"/>'},
+    {name:"藥妝", color:"#0891b2", bg:"#e0f5fa", icon:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7"/>'},
+    {name:"伴手禮", color:"#d97706", bg:"#fdf0dc", icon:'<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M12 10v10M4 14h16"/><path d="M12 10a2.6 2.6 0 1 1 2.6-2.6C14.6 9 12 10 12 10Zm0 0a2.6 2.6 0 1 0-2.6-2.6C9.4 9 12 10 12 10Z"/>'},
+    {name:"門票娛樂", color:"#7c3aed", bg:"#efe9fd", icon:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V8Z"/><path d="M14.5 6v2M14.5 11v2M14.5 16v2"/>'},
+    {name:"住宿機票", color:"#059669", bg:"#e2f4ec", icon:'<path d="M10.5 13.5 3 11l1.2-1.8L11 10.5 15.5 4a1.8 1.8 0 0 1 3 1.6L15.8 12l2.4 3.2-1.7 1-3-1.6-2.6 4.2-1.9.5 1.5-6Z"/>'},
+    {name:"其他", color:"#64748b", bg:"#eef2f5", icon:'<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>'}
+  ];
+  /* old category names shown under the new trip categories; stored data untouched */
+  var CAT_ALIAS = {"娛樂":"門票娛樂","住宿":"住宿機票","醫療":"藥妝","生活":"其他"};
   var SYMBOL = { TWD:"NT$", JPY:"¥" };
   var CUR_NAME = { TWD:"台幣", JPY:"日幣" };
-  var WEEK = ["日","一","二","三","四","五","六"];
 
   function loadEntries(){
     try{
@@ -436,26 +433,30 @@
     var d=new Date();
     return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
   }
-  function monthOf(dateStr){ return dateStr.slice(0,7); }
-  function curMonth(){ return monthOf(todayStr()); }
-  function shiftMonth(m, delta){
-    var y=+m.slice(0,4), mo=+m.slice(5,7)-1+delta;
-    var d=new Date(y,mo,1);
-    return d.getFullYear()+"-"+pad(d.getMonth()+1);
-  }
   function parseDate(s){
     return new Date(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
   }
-  function dayLabel(s){
-    var t=todayStr();
-    var yd=new Date(); yd.setDate(yd.getDate()-1);
-    var yStr=yd.getFullYear()+"-"+pad(yd.getMonth()+1)+"-"+pad(yd.getDate());
+  /* 1–6 during the trip, 0 = other dates */
+  function dayOf(dateStr){
+    var i=TRIP_DATES.indexOf(dateStr);
+    return i===-1 ? 0 : i+1;
+  }
+  function shortDate(s){
     var d=parseDate(s);
-    var base=(d.getMonth()+1)+"月"+d.getDate()+"日（"+WEEK[d.getDay()]+"）";
-    if(d.getFullYear()!==new Date().getFullYear()) base=d.getFullYear()+"年"+base;
-    if(s===t) return "今天 · "+base;
-    if(s===yStr) return "昨天 · "+base;
+    return (d.getMonth()+1)+"/"+d.getDate()+"（"+WEEK[d.getDay()]+"）";
+  }
+  function fullDate(s){
+    var d=parseDate(s);
+    var base=shortDate(s);
+    if(d.getFullYear()!==new Date().getFullYear()) base=d.getFullYear()+"/"+base;
+    if(s===todayStr()) return "今天 · "+base;
     return base;
+  }
+  function bucketLabel(day){ /* day: 0–6 */
+    return day===0 ? "其他日期" : "Day "+day;
+  }
+  function scopeLabel(scope){ /* scope: "all" | 0–6 */
+    return scope==="all" ? "整趟" : bucketLabel(scope);
   }
 
   /* ---------------- format ---------------- */
@@ -472,95 +473,120 @@
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
-  function catInfo(type,name){
-    var list=CATEGORIES[type]||CATEGORIES.expense;
-    for(var i=0;i<list.length;i++) if(list[i].name===name) return list[i];
-    return list[list.length-1];
+  function catName(name){
+    if(CAT_ALIAS[name]) return CAT_ALIAS[name];
+    for(var i=0;i<CATEGORIES.length;i++) if(CATEGORIES[i].name===name) return name;
+    return "其他";
   }
-  function catIcon(type,name){
-    var c=catInfo(type,name);
+  function catInfo(name){
+    var n=catName(name);
+    for(var i=0;i<CATEGORIES.length;i++) if(CATEGORIES[i].name===n) return CATEGORIES[i];
+    return CATEGORIES[CATEGORIES.length-1];
+  }
+  function catIcon(name){
+    var c=catInfo(name);
     return '<span class="cat-ic" style="background:'+c.bg+';color:'+c.color+'">'
       +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span>';
   }
 
   /* ---------------- state ---------------- */
-  var entries = loadEntries();
+  var entries = loadEntries(); /* income records stay in storage, just never shown */
   var prefs = loadPrefs();
+  var todayDay = dayOf(todayStr());
   var state = {
-    month: curMonth(),
-    currency: prefs.currency==="JPY" ? "JPY" : "TWD"
+    currency: prefs.currency==="TWD" ? "TWD" : "JPY",
+    scope: todayDay>0 ? todayDay : "all"
   };
   var editingId = null;
-  var form = { type:"expense", currency:state.currency, category:"餐飲" };
+  var form = { currency:state.currency, category:"餐飲" };
 
   var $ = function(id){ return document.getElementById(id); };
 
+  function expenses(){
+    return entries.filter(function(e){ return e.type==="expense"; });
+  }
+  function scoped(scope,cur){
+    return expenses().filter(function(e){
+      return e.currency===cur && (scope==="all" || dayOf(e.date)===scope);
+    }).sort(function(a,b){
+      if(a.date!==b.date) return a.date<b.date?1:-1;
+      return (b.createdAt||0)-(a.createdAt||0);
+    });
+  }
+  function sum(list){
+    var t=0;
+    list.forEach(function(e){ t+=e.amount; });
+    return t;
+  }
+
   /* ---------------- render ---------------- */
-  function monthEntries(month,cur){
-    return entries.filter(function(e){ return monthOf(e.date)===month && e.currency===cur; })
-      .sort(function(a,b){
-        if(a.date!==b.date) return a.date<b.date?1:-1;
-        return (b.createdAt||0)-(a.createdAt||0);
-      });
-  }
-
   function render(){
-    var isCur = state.month===curMonth();
-    $("monthTitle").textContent = (+state.month.slice(0,4))+"年"+(+state.month.slice(5,7))+"月";
-    $("monthSub").textContent = isCur ? "本月" : "";
-    $("backMonth").hidden = isCur;
-    $("curTWD").className = state.currency==="TWD" ? "on" : "";
-    $("curJPY").className = state.currency==="JPY" ? "on" : "";
+    var totalJPY=sum(scoped("all","JPY"));
+    var totalTWD=sum(scoped("all","TWD"));
+    var cur=state.currency;
 
-    var list = monthEntries(state.month, state.currency);
-    var income=0, expense=0;
-    list.forEach(function(e){ if(e.type==="income") income+=e.amount; else expense+=e.amount; });
-    var balance = income-expense;
+    $("ovLabel").textContent="整趟總支出（"+CUR_NAME[cur]+"）";
+    $("ovTotal").innerHTML="<small>"+SYMBOL[cur]+"</small>"+fmt(cur==="JPY"?totalJPY:totalTWD);
+    $("totalJPY").textContent=fmtCur(totalJPY,"JPY");
+    $("totalTWD").textContent=fmtCur(totalTWD,"TWD");
+    $("cellJPY").className="ov-cell"+(cur==="JPY"?" on":"");
+    $("cellTWD").className="ov-cell"+(cur==="TWD"?" on":"");
+    $("cellJPY").setAttribute("aria-pressed",cur==="JPY"?"true":"false");
+    $("cellTWD").setAttribute("aria-pressed",cur==="TWD"?"true":"false");
 
-    $("ovLabel").textContent = (isCur?"本月":(+state.month.slice(5,7))+" 月")+"結餘（"+CUR_NAME[state.currency]+"）";
-    $("ovBalance").innerHTML = "<small>"+SYMBOL[state.currency]+"</small>"+fmt(balance);
-    $("ovIncome").textContent = fmtCur(income,state.currency);
-    $("ovExpense").textContent = fmtCur(expense,state.currency);
-
-    /* other currency hint */
-    var other = state.currency==="TWD" ? "JPY" : "TWD";
-    var otherList = monthEntries(state.month, other);
-    var oc = $("otherCur");
-    if(otherList.length){
-      var oExp=0,oInc=0;
-      otherList.forEach(function(e){ if(e.type==="income") oInc+=e.amount; else oExp+=e.amount; });
-      oc.textContent = "這個月另有"+CUR_NAME[other]+" "+otherList.length+" 筆（支出 "+fmtCur(oExp,other)
-        +(oInc?"、收入 "+fmtCur(oInc,other):"")+"）· 點我切換看";
-      oc.hidden=false;
-      oc.onclick=function(){ setCurrency(other); };
-    }else{
-      oc.hidden=true; oc.onclick=null;
-    }
-
-    renderStats(list, expense, isCur);
-    renderList(list, isCur);
+    renderDayGrid();
+    var list=scoped(state.scope,cur);
+    renderStats(list);
+    renderList(list);
   }
 
-  function renderStats(list, totalExpense, isCur){
-    $("statsTitle").textContent = (isCur?"本月":(+state.month.slice(5,7))+" 月")+"支出分類";
+  function renderDayGrid(){
+    var cur=state.currency;
+    var chips=[{scope:"all",title:"整趟",date:"1/18–1/23"}];
+    TRIP_DATES.forEach(function(d,i){
+      chips.push({scope:i+1,title:"Day "+(i+1),date:shortDate(d),isToday:d===todayStr()});
+    });
+    chips.push({scope:0,title:"其他",date:"旅行外"});
+    $("dayGrid").innerHTML=chips.map(function(c){
+      var amt=sum(scoped(c.scope,cur));
+      var on=state.scope===c.scope;
+      return '<button type="button" class="day-chip'+(on?" on":"")+'" data-scope="'+c.scope+'" aria-pressed="'+on+'">'
+        +(c.isToday?'<span class="today-tag">今天</span>':"")
+        +'<b>'+c.title+'</b>'
+        +'<span class="d-date">'+c.date+'</span>'
+        +'<span class="d-amt">'+fmtCur(amt,cur)+'</span>'
+        +'</button>';
+    }).join("");
+    Array.prototype.forEach.call($("dayGrid").querySelectorAll(".day-chip"),function(chip){
+      chip.onclick=function(){
+        var s=chip.getAttribute("data-scope");
+        state.scope = s==="all" ? "all" : +s;
+        render();
+      };
+    });
+  }
+
+  function renderStats(list){
+    $("statsTitle").textContent=scopeLabel(state.scope)+"分類（"+CUR_NAME[state.currency]+"）";
     var body=$("statsBody");
-    if(totalExpense<=0){
-      body.innerHTML='<p class="stats-empty">還沒有支出紀錄，記一筆後這裡會顯示各分類花了多少。</p>';
+    var total=sum(list);
+    if(total<=0){
+      body.innerHTML='<p class="stats-empty">這裡還沒有'+CUR_NAME[state.currency]+'支出。</p>';
       return;
     }
     var byCat={};
     list.forEach(function(e){
-      if(e.type!=="expense") return;
-      byCat[e.category]=(byCat[e.category]||0)+e.amount;
+      var n=catName(e.category);
+      byCat[n]=(byCat[n]||0)+e.amount;
     });
     var rows=Object.keys(byCat).map(function(name){ return {name:name,amt:byCat[name]}; })
       .sort(function(a,b){ return b.amt-a.amt; });
     var max=rows[0].amt;
     body.innerHTML=rows.map(function(r){
-      var c=catInfo("expense",r.name);
-      var pct=r.amt/totalExpense*100;
+      var c=catInfo(r.name);
+      var pct=r.amt/total*100;
       var pctTxt=(pct<0.1?"<0.1":(Math.round(pct*10)/10).toString())+"%";
-      return '<div class="stat-row">'+catIcon("expense",r.name)
+      return '<div class="stat-row">'+catIcon(r.name)
         +'<div class="stat-main"><div class="stat-top"><b>'+esc(r.name)+'</b>'
         +'<span><span class="amt">'+fmtCur(r.amt,state.currency)+'</span><span class="pct">'+pctTxt+'</span></span></div>'
         +'<div class="bar"><i style="width:'+Math.max(3,r.amt/max*100)+'%;background:'+c.color+'"></i></div>'
@@ -568,35 +594,40 @@
     }).join("");
   }
 
-  function renderList(list, isCur){
-    $("listTitle").textContent = (isCur?"本月":(+state.month.slice(5,7))+" 月")+"明細";
+  function renderList(list){
+    $("listTitle").textContent=scopeLabel(state.scope)+"明細（"+CUR_NAME[state.currency]+"）";
+    $("listCount").textContent=list.length ? list.length+" 筆 · "+fmtCur(sum(list),state.currency) : "";
     var body=$("listBody");
     if(!list.length){
+      var msg;
+      if(state.scope==="all") msg="還沒記任何支出。<br>機票、住宿可以先記台幣，到了日本再記日幣。";
+      else if(state.scope===0) msg="沒有旅行日期之外的支出。<br>出發前買的機票、住宿會歸在這裡。";
+      else msg=bucketLabel(state.scope)+" 還沒有支出。";
       body.innerHTML='<div class="empty">'
-        +'<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="26" fill="#e2f2ee"/><circle cx="32" cy="32" r="19" fill="#fff" stroke="#bcd8d1" stroke-width="2"/><path d="M32 22v20M26.5 26.5c.8-1.8 3-2.7 5.5-2.7 3.2 0 5.5 1.7 5.5 4.1 0 5.8-11 3.4-11 8.2 0 2.4 2.3 4.1 5.5 4.1 2.5 0 4.7-.9 5.5-2.7" stroke="#0e7c6b" stroke-width="2.6" stroke-linecap="round"/></svg>'
-        +'<b>這個月還沒有紀錄</b>'
-        +'<p>花了什麼、進了什麼，隨手記下來，<br>月底就知道錢去哪了。</p>'
-        +'<button class="cta" type="button" id="emptyAdd">記第一筆</button></div>';
+        +'<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="26" fill="#e2f2ee"/><path d="M18 40c6-1 9-4 12-9l3-6 3 5 5-3-2 7c-2 6-7 10-14 11l-7-5Z" fill="#fff" stroke="#0e7c6b" stroke-width="2.4" stroke-linejoin="round"/><circle cx="42" cy="24" r="2.2" fill="#0e7c6b"/></svg>'
+        +'<b>還沒有紀錄</b><p>'+msg+'</p>'
+        +'<button class="cta" type="button" id="emptyAdd">記一筆</button></div>';
       $("emptyAdd").onclick=function(){ openSheet(null); };
       return;
     }
-    var html="", curDay=null, dayNet=0, dayHtml="";
+    var html="", curDate=null, dayTotal=0, dayHtml="";
     function flushDay(){
-      if(curDay===null) return;
-      html+='<div class="day-head"><b>'+esc(dayLabel(curDay))+'</b><span>'
-        +(dayNet>=0?"+":"−")+fmtCur(Math.abs(dayNet),state.currency)+'</span></div>'
+      if(curDate===null) return;
+      var d=dayOf(curDate);
+      html+='<div class="day-head"><b>'
+        +(d>0 ? "Day "+d+" · "+esc(fullDate(curDate)) : esc(fullDate(curDate)))
+        +'</b><span>'+fmtCur(dayTotal,state.currency)+'</span></div>'
         +'<div class="day-card">'+dayHtml+'</div>';
     }
     list.forEach(function(e){
-      if(e.date!==curDay){ flushDay(); curDay=e.date; dayNet=0; dayHtml=""; }
-      dayNet += e.type==="income" ? e.amount : -e.amount;
+      if(e.date!==curDate){ flushDay(); curDate=e.date; dayTotal=0; dayHtml=""; }
+      dayTotal+=e.amount;
       dayHtml+='<button class="entry" type="button" data-id="'+esc(e.id)+'">'
-        +catIcon(e.type,e.category)
-        +'<span class="entry-main"><b>'+esc(e.category)+'</b>'
+        +catIcon(e.category)
+        +'<span class="entry-main"><b>'+esc(catName(e.category))+'</b>'
         +(e.note?'<span>'+esc(e.note)+'</span>':'')
         +'</span>'
-        +'<span class="entry-amt '+(e.type==="income"?"in":"out")+'">'
-        +(e.type==="income"?"+":"−")+fmt(e.amount)+'</span></button>';
+        +'<span class="entry-amt">'+fmt(e.amount)+'</span></button>';
     });
     flushDay();
     body.innerHTML=html;
@@ -614,10 +645,9 @@
 
   /* ---------------- sheet / form ---------------- */
   function renderCatGrid(){
-    var list=CATEGORIES[form.type];
-    $("catGrid").innerHTML=list.map(function(c){
+    $("catGrid").innerHTML=CATEGORIES.map(function(c){
       return '<button type="button" class="cat-chip'+(form.category===c.name?" on":"")+'" data-cat="'+esc(c.name)+'">'
-        +catIcon(form.type,c.name)+esc(c.name)+'</button>';
+        +catIcon(c.name)+esc(c.name)+'</button>';
     }).join("");
     Array.prototype.forEach.call($("catGrid").querySelectorAll(".cat-chip"),function(chip){
       chip.onclick=function(){
@@ -626,21 +656,22 @@
       };
     });
   }
+  function syncDateHint(){
+    var v=$("dateInput").value;
+    var hint=$("dateHint");
+    if(!v){ hint.textContent=""; return; }
+    var d=dayOf(v);
+    hint.textContent = d>0
+      ? "Day "+d+" · "+shortDate(v)
+      : "其他日期（旅行外）· "+shortDate(v);
+  }
   function syncFormUI(){
-    $("typeOut").className = form.type==="expense" ? "on-out" : "";
-    $("typeIn").className  = form.type==="income"  ? "on-in"  : "";
-    $("sheetTWD").className = form.currency==="TWD" ? "on" : "";
     $("sheetJPY").className = form.currency==="JPY" ? "on" : "";
+    $("sheetTWD").className = form.currency==="TWD" ? "on" : "";
     $("amountSym").textContent = SYMBOL[form.currency];
-    $("saveBtn").className = "save-btn"+(form.type==="income"?" in":"");
     $("saveBtn").textContent = editingId ? "儲存修改" : "儲存";
     renderCatGrid();
-  }
-  function setType(t){
-    if(form.type===t) return;
-    form.type=t;
-    form.category=CATEGORIES[t][0].name;
-    syncFormUI();
+    syncDateHint();
   }
 
   var sheetTimer=null, modalTimer=null;
@@ -648,14 +679,14 @@
     clearTimeout(sheetTimer);
     editingId = entry ? entry.id : null;
     if(entry){
-      form={type:entry.type,currency:entry.currency,category:entry.category};
+      form={currency:entry.currency,category:catName(entry.category)};
       $("sheetTitle").textContent="編輯這一筆";
       $("amountInput").value=String(entry.amount);
       $("dateInput").value=entry.date;
       $("noteInput").value=entry.note||"";
       $("deleteBtn").hidden=false;
     }else{
-      form={type:"expense",currency:state.currency,category:"餐飲"};
+      form={currency:state.currency,category:"餐飲"};
       $("sheetTitle").textContent="記一筆";
       $("amountInput").value="";
       $("dateInput").value=todayStr();
@@ -703,20 +734,21 @@
     if(editingId){
       saved=entries.filter(function(e){ return e.id===editingId; })[0];
       if(!saved){ closeSheet(); return; }
-      saved.type=form.type; saved.currency=form.currency; saved.category=form.category;
+      saved.type="expense"; saved.currency=form.currency; saved.category=form.category;
       saved.amount=amount; saved.date=date; saved.note=note; saved.updatedAt=Date.now();
     }else{
-      saved={id:newId(),type:form.type,currency:form.currency,category:form.category,
+      saved={id:newId(),type:"expense",currency:form.currency,category:form.category,
              amount:amount,date:date,note:note,createdAt:nextTs()};
       entries.push(saved);
     }
     if(!saveEntries()) return;
     var wasEditing=!!editingId;
-    state.month=monthOf(saved.date);
     state.currency=saved.currency; savePrefs();
+    state.scope=dayOf(saved.date);
     closeSheet();
     render();
-    toast(wasEditing ? "已更新" : "記好了 · "+saved.category+" "+fmtCur(saved.amount,saved.currency));
+    toast(wasEditing ? "已更新"
+      : "記好了 · "+bucketLabel(dayOf(saved.date))+" "+saved.category+" "+fmtCur(saved.amount,saved.currency));
   }
 
   /* delete confirm */
@@ -725,9 +757,10 @@
     var e=entries.filter(function(x){ return x.id===editingId; })[0];
     if(!e) return;
     pendingDelete=e.id;
-    $("modalText").textContent=(e.type==="income"?"收入":"支出")+" · "+e.category
+    var d=dayOf(e.date);
+    $("modalText").textContent=catName(e.category)
       +(e.note?"（"+e.note+"）":"")+" "+fmtCur(e.amount,e.currency)
-      +"，"+dayLabel(e.date)+"。刪掉就找不回來了。";
+      +"，"+(d>0?"Day "+d+" · ":"")+fullDate(e.date)+"。刪掉就找不回來了。";
     var wrap=$("modalWrap");
     clearTimeout(modalTimer);
     wrap.hidden=false;
@@ -752,16 +785,18 @@
 
   /* ---------------- CSV export ---------------- */
   function exportCSV(){
-    if(!entries.length){
-      toast("還沒有任何紀錄，先記一筆再匯出");
+    var list=expenses();
+    if(!list.length){
+      toast("還沒有任何支出，先記一筆再匯出");
       return;
     }
-    var rows=[["日期","類型","幣別","分類","金額","備註"]];
-    entries.slice().sort(function(a,b){
+    var rows=[["日期","Day","幣別","分類","金額","備註"]];
+    list.slice().sort(function(a,b){
       if(a.date!==b.date) return a.date<b.date?-1:1;
       return (a.createdAt||0)-(b.createdAt||0);
     }).forEach(function(e){
-      rows.push([e.date, e.type==="income"?"收入":"支出", e.currency, e.category, String(e.amount), e.note||""]);
+      var d=dayOf(e.date);
+      rows.push([e.date, d>0?"Day "+d:"其他日期", e.currency, catName(e.category), String(e.amount), e.note||""]);
     });
     var csv="\uFEFF"+rows.map(function(r){
       return r.map(function(v){
@@ -773,12 +808,12 @@
     var url=URL.createObjectURL(blob);
     var a=document.createElement("a");
     a.href=url;
-    a.download="記帳本_"+todayStr().replace(/-/g,"")+".csv";
+    a.download="東京六日行記帳_"+todayStr().replace(/-/g,"")+".csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); },1500);
-    toast("CSV 已匯出，共 "+entries.length+" 筆");
+    toast("CSV 已匯出，共 "+list.length+" 筆");
   }
 
   /* ---------------- toast ---------------- */
@@ -792,19 +827,15 @@
   }
 
   /* ---------------- events ---------------- */
-  $("prevMonth").onclick=function(){ state.month=shiftMonth(state.month,-1); render(); };
-  $("nextMonth").onclick=function(){ state.month=shiftMonth(state.month,1); render(); };
-  $("backMonth").onclick=function(){ state.month=curMonth(); render(); };
-  $("curTWD").onclick=function(){ setCurrency("TWD"); };
-  $("curJPY").onclick=function(){ setCurrency("JPY"); };
+  $("cellJPY").onclick=function(){ setCurrency("JPY"); };
+  $("cellTWD").onclick=function(){ setCurrency("TWD"); };
   $("addBtn").onclick=function(){ openSheet(null); };
   $("exportBtn").onclick=exportCSV;
   $("closeSheet").onclick=closeSheet;
   $("overlay").onclick=closeSheet;
-  $("typeOut").onclick=function(){ setType("expense"); };
-  $("typeIn").onclick=function(){ setType("income"); };
-  $("sheetTWD").onclick=function(){ form.currency="TWD"; syncFormUI(); $("amountInput").focus(); };
   $("sheetJPY").onclick=function(){ form.currency="JPY"; syncFormUI(); $("amountInput").focus(); };
+  $("sheetTWD").onclick=function(){ form.currency="TWD"; syncFormUI(); $("amountInput").focus(); };
+  $("dateInput").addEventListener("change",syncDateHint);
   $("saveBtn").onclick=saveEntry;
   $("deleteBtn").onclick=askDelete;
   $("modalCancel").onclick=closeModal;
