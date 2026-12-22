@@ -217,6 +217,43 @@
   .bar i{display:block;height:100%;border-radius:99px;transition:width .45s ease}
   .stats-empty{color:var(--muted);font-size:13.5px;padding:10px 0 4px;margin:0}
 
+  /* interactive donut */
+  .donut-wrap{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+  .donut-chart{position:relative;width:min(252px,74vw);aspect-ratio:1}
+  .donut-chart svg{width:100%;height:100%;display:block;overflow:visible}
+  .donut-slice{cursor:pointer;outline:none;transition:transform .28s cubic-bezier(.32,.72,.24,1),opacity .22s ease,filter .22s ease}
+  .donut-slice:hover{filter:brightness(1.07)}
+  .donut-slice:focus-visible{filter:brightness(1.1) drop-shadow(0 0 0 rgba(0,0,0,0))}
+  .donut-slice.dim{opacity:.22}
+  .donut-center{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:54%;aspect-ratio:1;border-radius:50%;padding:6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    text-align:center;color:var(--ink);transition:background .22s ease;
+  }
+  .donut-center:active{transform:translate(-50%,-50%) scale(.97)}
+  .donut-center .dc-label{font-size:13px;font-weight:900;color:var(--muted);line-height:1.3;max-width:100%}
+  .donut-center .dc-amt{font-size:21px;font-weight:900;line-height:1.25;white-space:nowrap}
+  .donut-center .dc-sub{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35;white-space:nowrap}
+  .donut-hint{font-size:12.5px;color:var(--muted);font-weight:500;margin:8px 0 2px;text-align:center}
+  .donut-legend{width:100%;margin-top:8px}
+  .legend-row{
+    width:100%;display:flex;align-items:center;gap:11px;text-align:left;
+    min-height:58px;padding:9px 12px;border-radius:15px;border:2px solid transparent;
+    transition:background .18s ease,border-color .18s ease,opacity .18s ease;
+  }
+  .legend-row+.legend-row{margin-top:2px}
+  .legend-row:active{transform:scale(.99)}
+  .legend-row.on{border-color:var(--cat-color);background:var(--cat-bg)}
+  .legend-row.dim{opacity:.55}
+  .legend-dot{width:15px;height:15px;border-radius:5px;flex:none}
+  .legend-main{flex:1;min-width:0}
+  .legend-main b{font-size:14.5px;font-weight:700;display:block;line-height:1.35}
+  .legend-main span{font-size:12px;color:var(--muted);font-weight:500;display:block}
+  .legend-amt{text-align:right;flex:none}
+  .legend-amt b{font-size:15px;font-weight:900;display:block;line-height:1.35;white-space:nowrap}
+  .legend-amt span{font-size:12.5px;color:var(--muted);font-weight:700;display:block}
+
   /* list */
   .day-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 4px 7px}
   .day-head:first-child{padding-top:8px}
@@ -364,7 +401,7 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   @media (prefers-reduced-motion:reduce){
-    .sheet,.overlay,.modal-wrap,.toast,.bar i,.budget-bar i{transition:none}
+    .sheet,.overlay,.modal-wrap,.toast,.bar i,.budget-bar i,.donut-slice,.donut-center,.legend-row{transition:none}
     .shake{animation:none}
   }
 </style>
@@ -432,7 +469,7 @@
 
   <!-- category stats -->
   <section class="card" aria-label="分類統計">
-    <div class="card-head"><h2 id="statsTitle">全部分類</h2><span class="count" id="statsCurNote">依台幣顯示</span></div>
+    <div class="card-head"><h2 id="statsTitle">全部花費分佈</h2><span class="count" id="statsCurNote">依台幣顯示</span></div>
     <div id="statsBody"></div>
   </section>
 
@@ -886,6 +923,9 @@
     scope: todayDay>0 ? todayDay : "all"
   };
   var editingId = null;
+  var statsSelected = null; /* donut: selected category name, null = show total */
+  var statsRowsData = [];
+  var statsTotalList = [];
   var form = { currency:state.inputCurrency, category:"餐飲" };
 
   var $ = function(id){ return document.getElementById(id); };
@@ -1050,37 +1090,174 @@
     });
   }
 
+  function pctText(pct){
+    return (pct>0 && pct<0.1 ? "<0.1" : (Math.round(pct*10)/10).toString())+"%";
+  }
+  function shortCat(name){
+    return name==="住宿機票" ? "機＋酒" : name;
+  }
+  function polarPoint(cx,cy,r,deg){
+    var rad=(deg-90)*Math.PI/180;
+    return [cx+r*Math.cos(rad), cy+r*Math.sin(rad)];
+  }
+  function donutSlicePath(startDeg,endDeg){
+    var cx=110, cy=110, R=96, r=60;
+    if(endDeg-startDeg>=359.999){
+      return "M "+(cx-R)+" "+cy+" a "+R+" "+R+" 0 1 0 "+(2*R)+" 0 a "+R+" "+R+" 0 1 0 "+(-2*R)+" 0 "
+        +"M "+(cx-r)+" "+cy+" a "+r+" "+r+" 0 1 1 "+(2*r)+" 0 a "+r+" "+r+" 0 1 1 "+(-2*r)+" 0 Z";
+    }
+    var large=(endDeg-startDeg)>180 ? 1 : 0;
+    var o1=polarPoint(cx,cy,R,startDeg), o2=polarPoint(cx,cy,R,endDeg);
+    var i2=polarPoint(cx,cy,r,endDeg), i1=polarPoint(cx,cy,r,startDeg);
+    function pt(p){ return p[0].toFixed(2)+" "+p[1].toFixed(2); }
+    return "M "+pt(o1)+" A "+R+" "+R+" 0 "+large+" 1 "+pt(o2)
+      +" L "+pt(i2)+" A "+r+" "+r+" 0 "+large+" 0 "+pt(i1)+" Z";
+  }
+  function updateStatsSelection(){
+    var body=$("statsBody");
+    if(!body || !statsRowsData.length) return;
+    var selected=null;
+    statsRowsData.forEach(function(r){ if(r.name===statsSelected) selected=r; });
+    if(statsSelected && !selected) statsSelected=null;
+
+    Array.prototype.forEach.call(body.querySelectorAll(".donut-slice"),function(path){
+      var name=path.getAttribute("data-cat");
+      var row=null;
+      statsRowsData.forEach(function(r){ if(r.name===name) row=r; });
+      var on=!!selected && name===selected.name;
+      path.classList.toggle("dim",!!selected && !on);
+      if(on && row){
+        var mid=(row.startDeg+row.endDeg)/2;
+        var rad=(mid-90)*Math.PI/180;
+        path.style.transform="translate("+(Math.cos(rad)*8).toFixed(1)+"px,"+(Math.sin(rad)*8).toFixed(1)+"px)";
+      }else{
+        path.style.transform="";
+      }
+      path.setAttribute("aria-pressed",on?"true":"false");
+    });
+    Array.prototype.forEach.call(body.querySelectorAll(".legend-row"),function(btn){
+      var on=!!selected && btn.getAttribute("data-cat")===selected.name;
+      btn.classList.toggle("on",on);
+      btn.classList.toggle("dim",!!selected && !on);
+      btn.setAttribute("aria-pressed",on?"true":"false");
+    });
+
+    var center=$("donutCenter"), hint=$("donutHint");
+    if(!center) return;
+    var label, amt, sub;
+    if(selected){
+      label=shortCat(selected.name);
+      amt=fmtDisplayTotal(selected.list);
+      sub=pctText(selected.pct)+" · "+selected.list.length+" 筆";
+      center.style.background=catInfo(selected.name).bg;
+      center.setAttribute("aria-label",displayCat(selected.name)+" "+amt+"，"+sub+"。點一下回到全部總計");
+      if(hint) hint.textContent="再點一次分類或圓心，回到全部總計";
+    }else{
+      label=scopeLabel(state.scope)+"總計";
+      amt=fmtDisplayTotal(statsTotalList);
+      sub=statsTotalList.length+" 筆 · "+statsRowsData.length+" 類";
+      center.style.background="";
+      center.setAttribute("aria-label",label+" "+amt+"，"+sub);
+      if(hint) hint.textContent="點圓餅或下方分類，看該類花了多少";
+    }
+    $("donutCenterLabel").textContent=label;
+    var amtEl=$("donutCenterAmt");
+    amtEl.textContent=amt;
+    amtEl.style.fontSize=amt.length>13 ? "15px" : amt.length>11 ? "17px" : amt.length>9 ? "19px" : "21px";
+    $("donutCenterSub").textContent=sub;
+  }
+  function toggleStatsCategory(name){
+    statsSelected = statsSelected===name ? null : name;
+    updateStatsSelection();
+  }
+
   function renderStats(list){
-    $("statsTitle").textContent=scopeLabel(state.scope)+"分類";
+    $("statsTitle").textContent=scopeLabel(state.scope)+"花費分佈";
     $("statsCurNote").textContent="依"+CUR_NAME[state.displayCurrency]+"顯示";
     var body=$("statsBody");
+    statsTotalList=list;
     if(!list.length){
+      statsSelected=null;
+      statsRowsData=[];
       body.innerHTML='<p class="stats-empty">這裡還沒有支出。</p>';
       return;
     }
     var byCat={};
     list.forEach(function(e){
       var n=catName(e.category);
-      if(!byCat[n]) byCat[n]={list:[],approx:0};
+      if(!byCat[n]) byCat[n]={list:[],total:0};
       byCat[n].list.push(e);
-      byCat[n].approx+=toTWD(e);
+      byCat[n].total+=amtInDisplay(e); /* display currency, so JPY/TWD toggle redraws amounts */
     });
-    var totalApprox=0;
-    Object.keys(byCat).forEach(function(k){ totalApprox+=byCat[k].approx; });
+    var grandTotal=0;
+    Object.keys(byCat).forEach(function(k){ grandTotal+=byCat[k].total; });
     var rows=Object.keys(byCat).map(function(name){
-      return {name:name,list:byCat[name].list,approx:byCat[name].approx};
-    }).sort(function(a,b){ return b.approx-a.approx; });
-    var max=rows[0].approx;
-    body.innerHTML=rows.map(function(r){
+      return {name:name,list:byCat[name].list,total:byCat[name].total,
+              pct:grandTotal>0 ? byCat[name].total/grandTotal*100 : 0};
+    }).sort(function(a,b){ return b.total-a.total; });
+
+    /* slice angles from the top, clockwise; a hairline gap separates slices
+       without eating a small slice (e.g. 交通 2.4%) */
+    var cursor=0;
+    rows.forEach(function(r){
+      var span=grandTotal>0 ? r.total/grandTotal*360 : 0;
+      var gap=rows.length>1 ? Math.min(1.4,span*0.22) : 0;
+      r.startDeg=cursor+gap/2;
+      r.endDeg=cursor+span-gap/2;
+      if(r.endDeg<r.startDeg) r.endDeg=r.startDeg;
+      cursor+=span;
+    });
+    statsRowsData=rows;
+    if(statsSelected && !rows.some(function(r){ return r.name===statsSelected; }))
+      statsSelected=null;
+
+    var slices=rows.map(function(r){
       var c=catInfo(r.name);
-      var pct=totalApprox>0 ? r.approx/totalApprox*100 : 0;
-      var pctTxt=(pct<0.1?"<0.1":(Math.round(pct*10)/10).toString())+"%";
-      return '<div class="stat-row">'+catIcon(r.name)
-        +'<div class="stat-main"><div class="stat-top"><b>'+esc(displayCat(r.name))+'</b>'
-        +'<span><span class="amt">'+fmtDisplayTotal(r.list)+'</span><span class="pct">'+pctTxt+'</span></span></div>'
-        +'<div class="bar"><i style="width:'+Math.max(3,max>0?r.approx/max*100:0)+'%;background:'+c.color+'"></i></div>'
-        +'</div></div>';
+      return '<path class="donut-slice" data-cat="'+esc(r.name)+'" tabindex="0" role="button" aria-pressed="false"'
+        +' aria-label="'+esc(displayCat(r.name))+' '+esc(fmtDisplayTotal(r.list))+'，'+pctText(r.pct)+'，'+r.list.length+' 筆"'
+        +' fill="'+c.color+'" fill-rule="evenodd" d="'+donutSlicePath(r.startDeg,r.endDeg)+'">'
+        +'<title>'+esc(displayCat(r.name))+' '+esc(fmtDisplayTotal(r.list))+'（'+pctText(r.pct)+'）</title></path>';
     }).join("");
+    var legend=rows.map(function(r){
+      var c=catInfo(r.name);
+      return '<button type="button" class="legend-row" data-cat="'+esc(r.name)+'" aria-pressed="false"'
+        +' style="--cat-color:'+c.color+';--cat-bg:'+c.bg+'"'
+        +' aria-label="'+esc(displayCat(r.name))+' '+esc(fmtDisplayTotal(r.list))+'，'+pctText(r.pct)+'，'+r.list.length+' 筆">'
+        +'<span class="legend-dot" style="background:'+c.color+'"></span>'
+        +'<span class="legend-main"><b>'+esc(displayCat(r.name))+'</b><span>'+r.list.length+' 筆</span></span>'
+        +'<span class="legend-amt"><b>'+esc(fmtDisplayTotal(r.list))+'</b><span>'+pctText(r.pct)+'</span></span>'
+        +'</button>';
+    }).join("");
+
+    body.innerHTML='<div class="donut-wrap">'
+      +'<div class="donut-chart">'
+      +'<svg viewBox="0 0 220 220" role="group" aria-label="'+esc(scopeLabel(state.scope))+'花費分佈圓餅圖，總計 '+esc(fmtDisplayTotal(list))+'">'
+      +slices+'</svg>'
+      +'<button type="button" class="donut-center" id="donutCenter">'
+      +'<span class="dc-label" id="donutCenterLabel"></span>'
+      +'<span class="dc-amt" id="donutCenterAmt"></span>'
+      +'<span class="dc-sub" id="donutCenterSub"></span>'
+      +'</button></div>'
+      +'<p class="donut-hint" id="donutHint"></p>'
+      +'<div class="donut-legend">'+legend+'</div>'
+      +'</div>';
+
+    Array.prototype.forEach.call(body.querySelectorAll(".donut-slice"),function(path){
+      path.addEventListener("click",function(){ toggleStatsCategory(path.getAttribute("data-cat")); });
+      path.addEventListener("keydown",function(ev){
+        if(ev.key==="Enter" || ev.key===" "){
+          ev.preventDefault();
+          toggleStatsCategory(path.getAttribute("data-cat"));
+        }
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll(".legend-row"),function(btn){
+      btn.onclick=function(){ toggleStatsCategory(btn.getAttribute("data-cat")); };
+    });
+    $("donutCenter").onclick=function(){
+      if(statsSelected){ statsSelected=null; updateStatsSelection(); }
+    };
+    updateStatsSelection();
   }
 
   function renderList(list){
