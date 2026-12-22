@@ -66,12 +66,17 @@
   .ov-cell:active{transform:scale(.98)}
   .ov-cell.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.75)}
   .ov-cell span{font-size:12px;opacity:.9;display:block}
-  .ov-cell b{font-size:18px;font-weight:900;display:block;margin-top:1px;word-break:break-all}
-  .ov-approx{
-    position:relative;z-index:1;margin-top:12px;background:rgba(255,255,255,.12);
-    border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;line-height:1.55;
+  .ov-cell b{font-size:16px;font-weight:900;display:block;margin-top:1px;white-space:nowrap}
+  .ov-cur{
+    display:flex;gap:4px;position:relative;z-index:1;margin-top:12px;
+    background:rgba(0,0,0,.14);border-radius:14px;padding:4px;
   }
-  .ov-approx b{font-weight:900}
+  .ov-cur button{
+    flex:1;min-height:44px;border-radius:11px;color:#fff;opacity:.85;
+    font-size:14px;font-weight:900;transition:background .15s,color .15s,opacity .15s;
+  }
+  .ov-cur button:active{transform:scale(.98)}
+  .ov-cur button.on{background:#fff;color:var(--teal-dark);opacity:1;box-shadow:0 3px 10px rgba(0,0,0,.16)}
 
   /* ---------- budget ---------- */
   .budget-big{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}
@@ -176,14 +181,14 @@
   .day-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
   .day-chip{
     background:var(--card);border:2px solid transparent;border-radius:16px;box-shadow:var(--shadow);
-    padding:9px 4px 8px;text-align:center;min-height:88px;
+    padding:9px 4px 8px;text-align:center;min-height:88px;min-width:0;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   }
   .day-chip:active{transform:scale(.96)}
   .day-chip b{font-size:14.5px;font-weight:900;line-height:1.25}
   .day-chip .d-date{font-size:11px;color:var(--muted);font-weight:500;line-height:1.3}
-  .day-chip .d-amt{font-size:12px;font-weight:700;color:var(--muted);line-height:1.4;word-break:break-all}
-  .day-chip .d-amt span{display:block;white-space:nowrap}
+  .day-chip .d-amt{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4;word-break:break-all}
+  .day-chip .d-amt span{display:block}
   .day-chip.on{border-color:var(--teal);background:var(--teal-soft)}
   .day-chip.on b{color:var(--teal-dark)}
   .day-chip.on .d-amt{color:var(--teal-dark)}
@@ -224,8 +229,8 @@
   .entry-main{flex:1;min-width:0}
   .entry-main b{font-size:15px;font-weight:700;display:block}
   .entry-main span{font-size:12.5px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .entry-amt{font-size:16px;font-weight:900;white-space:nowrap}
-  .entry-amt small{font-size:12px;font-weight:700;color:var(--muted);margin-right:3px}
+  .entry-amt{font-size:16px;font-weight:900;white-space:nowrap;text-align:right}
+  .entry-amt small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:1px}
   .scope-notice{
     width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
     background:var(--teal-soft);color:var(--teal-dark);border-radius:14px;
@@ -385,19 +390,22 @@
     <input type="file" id="importFile" accept=".csv,text/csv" hidden>
   </div>
 
-  <!-- whole-trip totals, currencies kept separate -->
-  <section class="overview" aria-label="整趟總支出">
-    <div class="ov-label" id="ovLabel">整趟總支出（日幣）</div>
-    <div class="ov-total" id="ovTotal"><small>¥</small>0</div>
-    <div class="ov-row">
-      <button class="ov-cell" id="cellJPY" type="button" aria-pressed="true">
-        <span>¥ 日幣</span><b id="totalJPY">¥ 0</b>
+  <!-- whole-trip total: one converted number, toggles for flight+hotel and display currency -->
+  <section class="overview" aria-label="目前花了多少錢">
+    <div class="ov-label" id="ovLabel">目前花了多少錢（含機＋酒）</div>
+    <div class="ov-total" id="ovTotal"><small>NT$</small>0</div>
+    <div class="ov-row" role="group" aria-label="是否含機加酒">
+      <button class="ov-cell" id="cellWithFH" type="button" aria-pressed="true">
+        <span>含機＋酒</span><b id="totalWithFH">NT$ 0</b>
       </button>
-      <button class="ov-cell" id="cellTWD" type="button" aria-pressed="false">
-        <span>NT$ 台幣</span><b id="totalTWD">NT$ 0</b>
+      <button class="ov-cell" id="cellWithoutFH" type="button" aria-pressed="false">
+        <span>不含機＋酒</span><b id="totalWithoutFH">NT$ 0</b>
       </button>
     </div>
-    <div class="ov-approx" id="ovApprox"></div>
+    <div class="ov-cur" role="group" aria-label="顯示幣別">
+      <button id="dispTWD" type="button" aria-pressed="true">NT$ 台幣顯示</button>
+      <button id="dispJPY" type="button" aria-pressed="false">¥ 日幣顯示</button>
+    </div>
   </section>
 
   <!-- budget overview (TWD; flight + hotel excluded) -->
@@ -424,7 +432,7 @@
 
   <!-- category stats -->
   <section class="card" aria-label="分類統計">
-    <div class="card-head"><h2 id="statsTitle">整趟分類</h2><span class="count">日幣／台幣分開列</span></div>
+    <div class="card-head"><h2 id="statsTitle">整趟分類</h2><span class="count" id="statsCurNote">依台幣顯示</span></div>
     <div id="statsBody"></div>
   </section>
 
@@ -542,7 +550,7 @@
 
   /* ---------------- data ---------------- */
   var STORE_KEY = "ge-ren-ji-zhang-ben:v1";       /* entries: unchanged, old records kept */
-  var PREF_KEY  = "ge-ren-ji-zhang-ben:prefs:v2"; /* v2 so the default currency becomes JPY */
+  var PREF_KEY  = "ge-ren-ji-zhang-ben:prefs:v3"; /* v3: display currency (default TWD) split from input currency */
 
   var CATEGORIES = [
     {name:"餐飲", color:"#ea6a1e", bg:"#fff1e4", icon:'<path d="M4 13h16a8 8 0 0 1-16 0Z"/><path d="M8.5 9.5c0-1.6 1.4-1.8 1.4-3.4M13 9.5c0-1.6 1.4-1.8 1.4-3.4"/>'},
@@ -779,7 +787,13 @@
     try{ return JSON.parse(localStorage.getItem(PREF_KEY)||"{}") || {}; }catch(err){ return {}; }
   }
   function savePrefs(){
-    try{ localStorage.setItem(PREF_KEY, JSON.stringify({currency:state.currency})); }catch(err){}
+    try{
+      localStorage.setItem(PREF_KEY, JSON.stringify({
+        displayCurrency:state.displayCurrency,
+        includeFlightHotel:state.includeFlightHotel,
+        inputCurrency:state.inputCurrency
+      }));
+    }catch(err){}
   }
   function newId(){
     if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -864,31 +878,20 @@
   var prefs = loadPrefs();
   var todayDay = dayOf(todayStr());
   var state = {
-    currency: prefs.currency==="TWD" ? "TWD" : "JPY",
+    /* display only: every amount on screen is converted into this currency.
+       Budget is always TWD and never follows this. Default TWD. */
+    displayCurrency: prefs.displayCurrency==="JPY" ? "JPY" : "TWD",
+    includeFlightHotel: prefs.includeFlightHotel!==false, /* big total includes 機＋酒 by default */
+    inputCurrency: prefs.inputCurrency==="TWD" ? "TWD" : "JPY", /* last currency typed in */
     scope: todayDay>0 ? todayDay : "all"
   };
-  /* never open on an empty currency while records sit in the other one */
-  (function(){
-    var has={JPY:0,TWD:0};
-    entries.forEach(function(e){ if(e.type==="expense") has[e.currency]++; });
-    var other=state.currency==="JPY" ? "TWD" : "JPY";
-    if(!has[state.currency] && has[other]) state.currency=other;
-  })();
   var editingId = null;
-  var form = { currency:state.currency, category:"餐飲" };
+  var form = { currency:state.inputCurrency, category:"餐飲" };
 
   var $ = function(id){ return document.getElementById(id); };
 
   function expenses(){
     return entries.filter(function(e){ return e.type==="expense"; });
-  }
-  function scoped(scope,cur){
-    return expenses().filter(function(e){
-      return e.currency===cur && (scope==="all" || dayOf(e.date)===scope);
-    }).sort(function(a,b){
-      if(a.date!==b.date) return a.date<b.date?1:-1;
-      return (b.createdAt||0)-(a.createdAt||0);
-    });
   }
   function scopedAll(scope){ /* every currency: the list must never hide records */
     return expenses().filter(function(e){
@@ -903,27 +906,55 @@
     list.forEach(function(e){ t+=e.amount; });
     return t;
   }
+  /* ---- display-currency conversion (budget stays TWD, see budgetCalc) ---- */
+  function amtInDisplay(e){
+    if(e.currency===state.displayCurrency) return e.amount;
+    return e.currency==="JPY"
+      ? e.amount*budgetSettings.rate        /* JPY -> TWD */
+      : e.amount/budgetSettings.rate;       /* TWD -> JPY */
+  }
+  function sumDisplay(list){
+    var t=0;
+    list.forEach(function(e){ t+=amtInDisplay(e); });
+    return t;
+  }
+  function hasForeign(list){ /* any record needing conversion into the display currency */
+    for(var i=0;i<list.length;i++)
+      if(list[i].currency!==state.displayCurrency) return true;
+    return false;
+  }
+  /* converted totals are rounded and marked 約; exact same-currency totals are not */
+  function fmtDisplayTotal(list){
+    if(!list.length) return fmtCur(0,state.displayCurrency);
+    var t=sumDisplay(list);
+    return hasForeign(list)
+      ? "約 "+SYMBOL[state.displayCurrency]+" "+fmt(Math.round(t))
+      : fmtCur(t,state.displayCurrency);
+  }
+  function isFlightHotel(e){ return catName(e.category)==="住宿機票"; }
 
   /* ---------------- render ---------------- */
   function render(){
-    var totalJPY=sum(scoped("all","JPY"));
-    var totalTWD=sum(scoped("all","TWD"));
-    var cur=state.currency;
+    var cur=state.displayCurrency;
+    var all=expenses();
+    var withoutFH=all.filter(function(e){ return !isFlightHotel(e); });
+    var shown=state.includeFlightHotel ? all : withoutFH;
 
-    $("ovLabel").textContent="整趟總支出（"+CUR_NAME[cur]+"）";
-    $("ovTotal").innerHTML="<small>"+SYMBOL[cur]+"</small>"+fmt(cur==="JPY"?totalJPY:totalTWD);
-    $("totalJPY").textContent=fmtCur(totalJPY,"JPY");
-    $("totalTWD").textContent=fmtCur(totalTWD,"TWD");
-    $("cellJPY").className="ov-cell"+(cur==="JPY"?" on":"");
-    $("cellTWD").className="ov-cell"+(cur==="TWD"?" on":"");
-    $("cellJPY").setAttribute("aria-pressed",cur==="JPY"?"true":"false");
-    $("cellTWD").setAttribute("aria-pressed",cur==="TWD"?"true":"false");
+    $("ovLabel").textContent="目前花了多少錢（"+(state.includeFlightHotel?"含機＋酒":"不含機＋酒")+"）";
+    $("ovTotal").innerHTML=(hasForeign(shown)?"<small>約 "+SYMBOL[cur]+"</small>":"<small>"+SYMBOL[cur]+"</small>")
+      +fmt(Math.round(sumDisplay(shown)));
+    $("totalWithFH").textContent=fmtDisplayTotal(all);
+    $("totalWithoutFH").textContent=fmtDisplayTotal(withoutFH);
+    $("cellWithFH").className="ov-cell"+(state.includeFlightHotel?" on":"");
+    $("cellWithoutFH").className="ov-cell"+(!state.includeFlightHotel?" on":"");
+    $("cellWithFH").setAttribute("aria-pressed",state.includeFlightHotel?"true":"false");
+    $("cellWithoutFH").setAttribute("aria-pressed",!state.includeFlightHotel?"true":"false");
+    $("dispTWD").className=cur==="TWD"?"on":"";
+    $("dispJPY").className=cur==="JPY"?"on":"";
+    $("dispTWD").setAttribute("aria-pressed",cur==="TWD"?"true":"false");
+    $("dispJPY").setAttribute("aria-pressed",cur==="JPY"?"true":"false");
 
-    var calc=budgetCalc();
-    $("ovApprox").innerHTML="整趟"+approxNT(calc.tripAll)
-      +(calc.flightHotelCount ? "（含機＋酒"+approxNT(calc.flightHotel)+"）" : "")
-      +"<br>不含機＋酒"+approxNT(calc.tripNoFlightHotel);
-    renderBudget(calc);
+    renderBudget(budgetCalc()); /* budget always TWD, unaffected by display currency */
 
     renderDayGrid();
     var list=scopedAll(state.scope);
@@ -1000,17 +1031,14 @@
     });
     chips.push({scope:0,title:"其他",date:"旅行外"});
     $("dayGrid").innerHTML=chips.map(function(c){
-      var jpy=sum(scoped(c.scope,"JPY")), twd=sum(scoped(c.scope,"TWD"));
-      var lines=[];
-      if(jpy>0) lines.push(fmtCur(jpy,"JPY"));
-      if(twd>0) lines.push(fmtCur(twd,"TWD"));
-      if(!lines.length) lines.push("—");
+      var dayList=scopedAll(c.scope);
+      var amt=dayList.length ? fmtDisplayTotal(dayList) : "—";
       var on=state.scope===c.scope;
       return '<button type="button" class="day-chip'+(on?" on":"")+'" data-scope="'+c.scope+'" aria-pressed="'+on+'">'
         +(c.isToday?'<span class="today-tag">今天</span>':"")
         +'<b>'+c.title+'</b>'
         +'<span class="d-date">'+c.date+'</span>'
-        +'<span class="d-amt">'+lines.map(function(l){ return "<span>"+l+"</span>"; }).join("")+'</span>'
+        +'<span class="d-amt"><span>'+amt+'</span></span>'
         +'</button>';
     }).join("");
     Array.prototype.forEach.call($("dayGrid").querySelectorAll(".day-chip"),function(chip){
@@ -1024,6 +1052,7 @@
 
   function renderStats(list){
     $("statsTitle").textContent=scopeLabel(state.scope)+"分類";
+    $("statsCurNote").textContent="依"+CUR_NAME[state.displayCurrency]+"顯示";
     var body=$("statsBody");
     if(!list.length){
       body.innerHTML='<p class="stats-empty">這裡還沒有支出。</p>';
@@ -1032,26 +1061,23 @@
     var byCat={};
     list.forEach(function(e){
       var n=catName(e.category);
-      if(!byCat[n]) byCat[n]={JPY:0,TWD:0,approx:0};
-      byCat[n][e.currency]+=e.amount;
+      if(!byCat[n]) byCat[n]={list:[],approx:0};
+      byCat[n].list.push(e);
       byCat[n].approx+=toTWD(e);
     });
     var totalApprox=0;
     Object.keys(byCat).forEach(function(k){ totalApprox+=byCat[k].approx; });
     var rows=Object.keys(byCat).map(function(name){
-      return {name:name,jpy:byCat[name].JPY,twd:byCat[name].TWD,approx:byCat[name].approx};
+      return {name:name,list:byCat[name].list,approx:byCat[name].approx};
     }).sort(function(a,b){ return b.approx-a.approx; });
     var max=rows[0].approx;
     body.innerHTML=rows.map(function(r){
       var c=catInfo(r.name);
-      var parts=[];
-      if(r.jpy>0) parts.push(fmtCur(r.jpy,"JPY"));
-      if(r.twd>0) parts.push(fmtCur(r.twd,"TWD"));
       var pct=totalApprox>0 ? r.approx/totalApprox*100 : 0;
       var pctTxt=(pct<0.1?"<0.1":(Math.round(pct*10)/10).toString())+"%";
       return '<div class="stat-row">'+catIcon(r.name)
         +'<div class="stat-main"><div class="stat-top"><b>'+esc(displayCat(r.name))+'</b>'
-        +'<span><span class="amt">'+parts.join(" · ")+'</span><span class="pct">'+pctTxt+'</span></span></div>'
+        +'<span><span class="amt">'+fmtDisplayTotal(r.list)+'</span><span class="pct">'+pctTxt+'</span></span></div>'
         +'<div class="bar"><i style="width:'+Math.max(3,max>0?r.approx/max*100:0)+'%;background:'+c.color+'"></i></div>'
         +'</div></div>';
     }).join("");
@@ -1059,28 +1085,15 @@
 
   function renderList(list){
     $("listTitle").textContent=scopeLabel(state.scope)+"明細";
-    var jpy=sum(list.filter(function(e){ return e.currency==="JPY"; }));
-    var twd=sum(list.filter(function(e){ return e.currency==="TWD"; }));
-    var totals=[];
-    if(jpy>0) totals.push(fmtCur(jpy,"JPY"));
-    if(twd>0) totals.push(fmtCur(twd,"TWD"));
-    $("listCount").textContent=list.length ? list.length+" 筆"+(totals.length?" · "+totals.join(" · "):"") : "";
+    $("listCount").textContent=list.length ? list.length+" 筆 · "+fmtDisplayTotal(list) : "";
     var body=$("listBody");
     /* records outside the picked day must still be one tap away, never hidden */
     var notice="";
     if(state.scope!=="all"){
       var outside=expenses().filter(function(e){ return dayOf(e.date)!==state.scope; });
       if(outside.length){
-        var fh=outside.filter(function(e){ return catName(e.category)==="住宿機票"; });
-        var fhTxt="";
-        if(fh.length){
-          var fhTwd=sum(fh.filter(function(e){ return e.currency==="TWD"; }));
-          var fhJpy=sum(fh.filter(function(e){ return e.currency==="JPY"; }));
-          var fhParts=[];
-          if(fhTwd>0) fhParts.push(fmtCur(fhTwd,"TWD"));
-          if(fhJpy>0) fhParts.push(fmtCur(fhJpy,"JPY"));
-          fhTxt="，含機＋酒 "+fhParts.join(" · ");
-        }
+        var fh=outside.filter(isFlightHotel);
+        var fhTxt=fh.length ? "，含機＋酒 "+fmtDisplayTotal(fh) : "";
         notice='<button type="button" class="scope-notice" id="scopeNotice">'
           +'<span>還有 '+outside.length+' 筆不在這一天'+esc(fhTxt)+'</span><b>看全部紀錄 ›</b></button>';
       }
@@ -1098,27 +1111,30 @@
       var n0=$("scopeNotice"); if(n0) n0.onclick=showAllRecords;
       return;
     }
-    var html=notice, curDate=null, dayJpy=0, dayTwd=0, dayHtml="";
+    var html=notice, curDate=null, dayList=[], dayHtml="";
     function flushDay(){
       if(curDate===null) return;
       var d=dayOf(curDate);
-      var parts=[];
-      if(dayJpy>0) parts.push(fmtCur(dayJpy,"JPY"));
-      if(dayTwd>0) parts.push(fmtCur(dayTwd,"TWD"));
       html+='<div class="day-head"><b>'
         +(d>0 ? "Day "+d+" · "+esc(fullDate(curDate)) : esc(fullDate(curDate)))
-        +'</b><span>'+parts.join(" · ")+'</span></div>'
+        +'</b><span>'+fmtDisplayTotal(dayList)+'</span></div>'
         +'<div class="day-card">'+dayHtml+'</div>';
     }
     list.forEach(function(e){
-      if(e.date!==curDate){ flushDay(); curDate=e.date; dayJpy=0; dayTwd=0; dayHtml=""; }
-      if(e.currency==="JPY") dayJpy+=e.amount; else dayTwd+=e.amount;
+      if(e.date!==curDate){ flushDay(); curDate=e.date; dayList=[]; dayHtml=""; }
+      dayList.push(e);
+      /* amount in display currency; original kept as small print when it differs */
+      var converted=e.currency!==state.displayCurrency;
+      var amtHtml=converted
+        ? "約 "+SYMBOL[state.displayCurrency]+" "+fmt(Math.round(amtInDisplay(e)))
+          +"<small>原 "+fmtCur(e.amount,e.currency)+"</small>"
+        : fmtCur(e.amount,e.currency);
       dayHtml+='<button class="entry" type="button" data-id="'+esc(e.id)+'">'
         +catIcon(e.category)
         +'<span class="entry-main"><b>'+esc(displayCat(e.category))+'</b>'
-        +(e.note?'<span>'+esc(e.note)+'</span>':'<span>'+CUR_NAME[e.currency]+'</span>')
+        +(e.note?'<span>'+esc(e.note)+'</span>':'<span>'+CUR_NAME[e.currency]+'輸入</span>')
         +'</span>'
-        +'<span class="entry-amt"><small>'+SYMBOL[e.currency]+'</small>'+fmt(e.amount)+'</span></button>';
+        +'<span class="entry-amt">'+amtHtml+'</span></button>';
     });
     flushDay();
     body.innerHTML=html;
@@ -1131,8 +1147,11 @@
     });
   }
 
-  function setCurrency(cur){
-    state.currency=cur; savePrefs(); render();
+  function setDisplayCurrency(cur){
+    state.displayCurrency=cur; savePrefs(); render();
+  }
+  function setIncludeFlightHotel(include){
+    state.includeFlightHotel=include; savePrefs(); render();
   }
 
   /* ---------------- sheet / form ---------------- */
@@ -1178,7 +1197,7 @@
       $("noteInput").value=entry.note||"";
       $("deleteBtn").hidden=false;
     }else{
-      form={currency:state.currency,category:"餐飲"};
+      form={currency:state.inputCurrency,category:"餐飲"};
       $("sheetTitle").textContent="記一筆";
       $("amountInput").value="";
       $("dateInput").value=todayStr();
@@ -1235,7 +1254,7 @@
     }
     if(!saveEntries()) return;
     var wasEditing=!!editingId;
-    state.currency=saved.currency; savePrefs();
+    state.inputCurrency=saved.currency; savePrefs(); /* display currency untouched */
     if(state.scope!=="all" && dayOf(saved.date)!==state.scope) state.scope=dayOf(saved.date);
     closeSheet();
     render();
@@ -1569,8 +1588,10 @@
   }
 
   /* ---------------- events ---------------- */
-  $("cellJPY").onclick=function(){ setCurrency("JPY"); };
-  $("cellTWD").onclick=function(){ setCurrency("TWD"); };
+  $("cellWithFH").onclick=function(){ setIncludeFlightHotel(true); };
+  $("cellWithoutFH").onclick=function(){ setIncludeFlightHotel(false); };
+  $("dispTWD").onclick=function(){ setDisplayCurrency("TWD"); };
+  $("dispJPY").onclick=function(){ setDisplayCurrency("JPY"); };
   $("addBtn").onclick=function(){ openSheet(null); };
   $("exportBtn").onclick=exportCSV;
   $("importBtn").onclick=function(){ $("importFile").click(); };
